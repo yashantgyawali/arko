@@ -15,6 +15,7 @@ export default function CreateRoomPage() {
   const { ready, error: authError, ensure } = useAnonAuth();
   const [name, setName] = useState("Sam's kitchen");
   const [rule, setRule] = useState<SkipRule>("majority");
+  const [autoFill, setAutoFill] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -38,7 +39,7 @@ export default function CreateRoomPage() {
         setBusy(false);
         return;
       }
-      const room = await createRoom(name.trim() || "the room", rule);
+      const room = await createRoom(name.trim() || "the room", rule, autoFill);
       router.push(`/host/${room.code}`);
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err ?? "");
@@ -111,6 +112,23 @@ export default function CreateRoomPage() {
                 })}
               </div>
               <div style={{ marginTop: 10, fontSize: 13, color: "var(--brown)" }}>{ruleHelp(rule)}</div>
+            </div>
+            <div>
+              {/* Same wording as the host's settings panel, which can flip it
+                  again mid-night — one setting, learned once. */}
+              <label style={{ display: "flex", alignItems: "center", gap: 10, fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
+                <input
+                  type="checkbox"
+                  checked={autoFill}
+                  onChange={(e) => setAutoFill(e.target.checked)}
+                />
+                Keep playing when the queue runs out
+              </label>
+              <div style={{ marginTop: 8, fontSize: 13, color: "var(--brown)", textWrap: "pretty" }}>
+                Puts on something the room has loved before. Anything anyone queues still
+                goes first — this only fills silence. Off means the music stops when the
+                queue is empty.
+              </div>
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 20, flexWrap: "wrap" }}>
               <button

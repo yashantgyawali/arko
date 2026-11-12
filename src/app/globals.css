@@ -272,6 +272,16 @@ button:focus-visible {
   color: var(--paper);
   border-color: var(--red);
 }
+/* The only checkboxes in the app are the room settings, which now appear both
+   on the setup page and in the host's settings panel. Styled here so the same
+   setting looks the same in both. */
+input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--red);
+  cursor: pointer;
+}
+
 /* Drag handle. `touch-action: none` is what makes it work on a phone: the
    page keeps scrolling under every other part of the row, and only this
    square hands its vertical movement to the drag instead. */

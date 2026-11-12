@@ -755,7 +755,8 @@ function SettingsPanel({
         </label>
         <div style={{ marginTop: 6, fontSize: 13, color: "var(--brown)" }}>
           Puts on something the room has loved before. Anything anyone queues still
-          goes first — this only fills silence.
+          goes first — this only fills silence. Off means the music stops when the
+          queue is empty.
         </div>
 
         <div style={{ marginTop: 24, display: "flex", gap: 12, justifyContent: "flex-end" }}>

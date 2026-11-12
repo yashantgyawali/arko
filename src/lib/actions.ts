@@ -7,10 +7,11 @@ const RULE_MAP: Record<SkipRule, SkipRule> = {
   anyone: "anyone",
 };
 
-export async function createRoom(name: string, skipRule: SkipRule) {
+export async function createRoom(name: string, skipRule: SkipRule, autoFill: boolean) {
   const { data, error } = await supabase.rpc("create_room", {
     p_name: name,
     p_skip_rule: RULE_MAP[skipRule],
+    p_auto_fill: autoFill,
   });
   if (error) throw error;
   return data;

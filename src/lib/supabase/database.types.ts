@@ -208,7 +208,7 @@ export type Database = {
       }
       clear_verdict: { Args: { p_room_id: string }; Returns: undefined }
       create_room: {
-        Args: { p_name: string; p_skip_rule?: string }
+        Args: { p_name: string; p_skip_rule?: string; p_auto_fill?: boolean }
         Returns: Database["public"]["Tables"]["rooms"]["Row"]
       }
       host_skip: { Args: { p_room_id: string; p_queue_item_id?: string }; Returns: undefined }
