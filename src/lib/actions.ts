@@ -172,17 +172,21 @@ export async function clearVerdict(roomId: string) {
   if (error) throw error;
 }
 
+export const MAX_ROOM_NAME = 40;
+
 export async function updateRoomSettings(
   roomId: string,
   skipRule: SkipRule,
   ahoyLock: boolean,
   autoFill: boolean,
+  name: string,
 ) {
   const { data, error } = await supabase.rpc("update_room_settings", {
     p_room_id: roomId,
     p_skip_rule: skipRule,
     p_ahoy_lock: ahoyLock,
     p_auto_fill: autoFill,
+    p_name: name,
   });
   if (error) throw error;
   return data;

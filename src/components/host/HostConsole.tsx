@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useRoomContext, type MemberRow, type RoomRow } from "@/lib/room-context";
 import {
+  MAX_ROOM_NAME,
   cancelHostHandoff,
   clearVerdict,
   createHostHandoff,
@@ -562,6 +563,7 @@ export function HostConsole() {
       {showSettings && (
         <SettingsPanel
           roomId={room.id}
+          roomName={room.name}
           skipRule={rule}
           ahoyLock={room.ahoy_lock}
           autoFillOn={room.auto_fill}
@@ -684,33 +686,43 @@ function RoomMembers({ room, members }: { room: RoomRow; members: MemberRow[] })
 
 function SettingsPanel({
   roomId,
+  roomName,
   skipRule,
   ahoyLock,
   autoFillOn,
   onClose,
 }: {
   roomId: string;
+  roomName: string;
   skipRule: SkipRule;
   ahoyLock: boolean;
   autoFillOn: boolean;
   onClose: () => void;
 }) {
+  const [name, setName] = useState(roomName);
   const [rule, setRule] = useState(skipRule);
   const [lock, setLock] = useState(ahoyLock);
   const [autoFill, setAutoFill] = useState(autoFillOn);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [handoffUrl, setHandoffUrl] = useState<string | null>(null);
   const [handoffBusy, setHandoffBusy] = useState(false);
   const [handoffError, setHandoffError] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
 
+  const trimmed = name.trim();
+
   async function save() {
     setBusy(true);
+    setError(null);
     try {
-      await updateRoomSettings(roomId, rule, lock, autoFill);
+      await updateRoomSettings(roomId, rule, lock, autoFill, trimmed);
       onClose();
     } catch (err) {
       console.error(err);
+      // The panel used to just stay open on a failure with nothing said. It
+      // can refuse a name now, so it has to be able to explain itself.
+      setError(err instanceof Error ? err.message : "Couldn't save those settings.");
     } finally {
       setBusy(false);
     }
@@ -720,6 +732,21 @@ function SettingsPanel({
     <div style={{ position: "fixed", inset: 0, zIndex: 60, background: "rgba(19,13,1,.5)", display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
       <div className="card-thick" style={{ padding: 26, width: "100%", maxWidth: 420, boxShadow: "8px 8px 0 0 var(--yellow)" }}>
         <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 22 }}>Room settings</div>
+
+        <div style={{ marginTop: 20, fontWeight: 700, fontSize: 14, marginBottom: 8 }}>Room name</div>
+        <input
+          className="field"
+          value={name}
+          maxLength={MAX_ROOM_NAME}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="kitchen, deck, road trip"
+          aria-label="Room name"
+        />
+        <div style={{ marginTop: 6, fontSize: 13, color: "var(--brown)" }}>
+          Everyone in the room sees this change as soon as you save. The room code
+          stays the same, so nobody has to rejoin.
+        </div>
+
         <div style={{ marginTop: 20, fontWeight: 700, fontSize: 14, marginBottom: 8 }}>Skip when</div>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           {RULES.map((r) => (
@@ -759,11 +786,23 @@ function SettingsPanel({
           queue is empty.
         </div>
 
+        {error && (
+          <div role="alert" style={{ marginTop: 16, fontSize: 13, fontWeight: 700, color: "var(--red)" }}>
+            {error}
+          </div>
+        )}
+
         <div style={{ marginTop: 24, display: "flex", gap: 12, justifyContent: "flex-end" }}>
           <button onClick={onClose} className="btn btn-secondary" style={{ padding: "10px 20px", fontSize: 14, border: "2px solid var(--ink)" }}>
             Cancel
           </button>
-          <button onClick={save} disabled={busy} className="btn btn-primary" style={{ padding: "10px 20px", fontSize: 14 }}>
+          <button
+            onClick={save}
+            disabled={busy || trimmed === ""}
+            title={trimmed === "" ? "A room needs a name" : undefined}
+            className="btn btn-primary"
+            style={{ padding: "10px 20px", fontSize: 14, opacity: trimmed === "" ? 0.5 : 1 }}
+          >
             {busy ? "Saving…" : "Save"}
           </button>
         </div>

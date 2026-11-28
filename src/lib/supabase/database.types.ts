@@ -267,6 +267,7 @@ export type Database = {
           p_room_id: string
           p_skip_rule: string
           p_auto_fill?: boolean
+          p_name?: string
         }
         Returns: Database["public"]["Tables"]["rooms"]["Row"]
       }

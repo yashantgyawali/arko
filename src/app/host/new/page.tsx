@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Logo } from "@/components/Logo";
 import { CodeCells } from "@/components/CodeCells";
 import { useAnonAuth } from "@/lib/use-anon-auth";
-import { createRoom } from "@/lib/actions";
+import { MAX_ROOM_NAME, createRoom } from "@/lib/actions";
 import { ruleHelp, ruleLabel, type SkipRule } from "@/lib/format";
 
 const RULES: SkipRule[] = ["majority", "two_thirds", "anyone"];
@@ -84,6 +84,7 @@ export default function CreateRoomPage() {
               <input
                 className="field"
                 value={name}
+                maxLength={MAX_ROOM_NAME}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="kitchen, deck, road trip"
               />
