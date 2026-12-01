@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Manrope, Patrick_Hand, Atkinson_Hyperlegible } from "next/font/google";
 import "./globals.css";
+import { Seasonal } from "@/components/Seasonal";
 
 const manrope = Manrope({
   variable: "--font-manrope",
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body>
         {children}
+        <Seasonal />
       </body>
     </html>
   );

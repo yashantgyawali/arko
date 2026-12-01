@@ -8,6 +8,9 @@
   --ink: #130d01;
   --brown: #5a3a1f;
   --paper: #ffffff;
+  /* December's second accent. The palette was already red and gold, so this
+     is the only colour the season actually needed. */
+  --holly: #2f6b4f;
 
   --radius-sm: 8px;
   --radius-md: 12px;
@@ -488,5 +491,102 @@ input[type="checkbox"] {
   }
   .console-main {
     padding: 16px 16px 40px;
+  }
+}
+
+/* ---------- december ---------- */
+/* <Seasonal /> sets data-season on <html> and decides when the season ends.
+   Everything festive hangs off that one attribute, so it all leaves at once
+   and none of it can strand itself on in February. */
+
+[data-season="christmas"] .btn-secondary:hover:not(:disabled) {
+  background: var(--holly);
+  color: var(--paper);
+}
+
+/* A light string along the top edge. Painted as one element's background
+   rather than a row of divs so the bulbs stay 20px apart on a phone and on a
+   projector, instead of stretching to fit. */
+.lights {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 17px;
+  z-index: 20;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 12px 10.5px, var(--red) 0 3.2px, transparent 3.6px),
+    radial-gradient(circle at 36px 10.5px, var(--yellow) 0 3.2px, transparent 3.6px),
+    radial-gradient(circle at 60px 10.5px, var(--holly) 0 3.2px, transparent 3.6px),
+    linear-gradient(rgba(19, 13, 1, 0.55) 0 0);
+  background-size: 72px 17px, 72px 17px, 72px 17px, 100% 1.5px;
+  background-position: 0 0, 0 0, 0 0, 0 4px;
+  background-repeat: repeat-x;
+}
+/* The same bulbs again, bigger and soft, breathing underneath: one animation
+   for the whole string instead of one per bulb. */
+.lights::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 12px 10.5px, rgba(241, 97, 71, 0.6) 0 1px, rgba(241, 97, 71, 0) 6px),
+    radial-gradient(circle at 36px 10.5px, rgba(243, 185, 82, 0.6) 0 1px, rgba(243, 185, 82, 0) 6px),
+    radial-gradient(circle at 60px 10.5px, rgba(47, 107, 79, 0.6) 0 1px, rgba(47, 107, 79, 0) 6px);
+  background-size: 72px 17px;
+  background-repeat: repeat-x;
+  animation: nTwinkle 3.2s ease-in-out infinite;
+}
+@keyframes nTwinkle {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+/* Snow. Mounted in the root layout, never inside a pane, because the guest
+   panes animate transforms and a transformed ancestor would make `fixed`
+   stick to the pane instead of the viewport. */
+.snow {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  overflow: hidden;
+}
+.flake {
+  position: absolute;
+  top: -12px;
+  border-radius: 50%;
+  background: var(--paper);
+  /* Pure white is only just lighter than the beige page, so each flake
+     carries its own small glow to stay visible off the dark artwork. */
+  box-shadow: 0 0 5px rgba(255, 255, 255, 0.95);
+  animation-name: nFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes nFall {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(var(--drift, 0), calc(var(--app-h) + 24px), 0);
+  }
+}
+
+/* Decoration is the first thing that should go when someone has asked for
+   less movement. The lights stay lit, they just stop breathing. */
+@media (prefers-reduced-motion: reduce) {
+  .snow {
+    display: none;
+  }
+  .lights::after {
+    animation: none;
+    opacity: 0.5;
   }
 }
