@@ -499,6 +499,20 @@ input[type="checkbox"] {
    Everything festive hangs off that one attribute, so it all leaves at once
    and none of it can strand itself on in February. */
 
+/* The wordmark in a Santa hat, for as long as the season lasts. */
+.arko-logo-plain {
+  display: block;
+}
+.arko-logo-hat {
+  display: none;
+}
+[data-season="christmas"] .arko-logo-plain {
+  display: none;
+}
+[data-season="christmas"] .arko-logo-hat {
+  display: block;
+}
+
 [data-season="christmas"] .btn-secondary:hover:not(:disabled) {
   background: var(--holly);
   color: var(--paper);
