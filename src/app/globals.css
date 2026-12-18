@@ -8,9 +8,10 @@
      under a hover, a meter track or a row that is yours. */
   --page: #ffffff;
   --beige: #faf1e4;
-  /* Sits between the red and the yellow, and is the only one of the three
-     that both of them stay legible against. */
-  --orange: #ef8b45;
+  /* The brand orange, the one on the Host a room button. Ink clears six to
+     one on it and white three and a quarter, which is what the card below
+     the landing page is built out of. */
+  --orange: #f16147;
   --ink: #130d01;
   --brown: #5a3a1f;
   --paper: #ffffff;
@@ -1063,41 +1064,40 @@ input[type="checkbox"] {
      string into view. */
   left: -4%;
   right: -4%;
-  height: 17px;
+  height: 26px;
   z-index: 20;
   pointer-events: none;
   transform-origin: 50% 0;
   animation: nSway 11s ease-in-out infinite;
-  background:
-    radial-gradient(circle at 12px 10.5px, var(--red) 0 3.2px, transparent 3.6px),
-    radial-gradient(circle at 36px 10.5px, var(--yellow) 0 3.2px, transparent 3.6px),
-    radial-gradient(circle at 60px 10.5px, var(--holly) 0 3.2px, transparent 3.6px),
-    linear-gradient(rgba(19, 13, 1, 0.55) 0 0);
-  background-size: 72px 17px, 72px 17px, 72px 17px, 100% 1.5px;
-  background-position: 0 0, 0 0, 0 0, 0 4px;
+  /* Drawn, not ruled: public/lights.svg is a sagging wire with five bulbs
+     hanging off their own stems. It tiles every 290px and the wire meets
+     itself at the seam. */
+  background-image: url("/lights.svg");
+  background-size: 290px 26px;
   background-repeat: repeat-x;
 }
-/* The same bulbs again, bigger and soft, breathing underneath: one animation
-   for the whole string instead of one per bulb. */
-/* The glow, in two groups rather than one. A whole string breathing in
-   unison reads as a dimmer being turned; cheap lights flicker a few bulbs at
-   a time, so the red and green run on one clock and the yellow on another. */
 .lights::before,
 .lights::after {
   content: "";
   position: absolute;
   inset: 0;
-  background-size: 72px 17px;
+  background-size: 290px 26px;
   background-repeat: repeat-x;
 }
+/* Each bulb's own glow, sitting exactly under it. Two clocks rather than
+   one: a whole string breathing together reads as a dimmer being turned,
+   where cheap lights catch a few bulbs at a time. */
 .lights::before {
   background:
-    radial-gradient(circle at 12px 10.5px, rgba(241, 97, 71, 0.6) 0 1px, rgba(241, 97, 71, 0) 6px),
-    radial-gradient(circle at 60px 10.5px, rgba(47, 107, 79, 0.6) 0 1px, rgba(47, 107, 79, 0) 6px);
+    radial-gradient(circle at 25.3px 17.3px, rgba(47, 107, 79, 0.62) 0 1px, rgba(47, 107, 79, 0) 11px),
+    radial-gradient(circle at 131.1px 20.2px, rgba(243, 185, 82, 0.62) 0 1px, rgba(243, 185, 82, 0) 11px),
+    radial-gradient(circle at 239.2px 19.5px, rgba(241, 97, 71, 0.62) 0 1px, rgba(241, 97, 71, 0) 11px);
   animation: nTwinkle 4.1s ease-in-out infinite;
 }
 .lights::after {
-  background: radial-gradient(circle at 36px 10.5px, rgba(243, 185, 82, 0.6) 0 1px, rgba(243, 185, 82, 0) 6px);
+  background:
+    radial-gradient(circle at 79.2px 15.8px, rgba(241, 97, 71, 0.62) 0 1px, rgba(241, 97, 71, 0) 11px),
+    radial-gradient(circle at 186.9px 16.4px, rgba(47, 107, 79, 0.62) 0 1px, rgba(47, 107, 79, 0) 11px);
   animation: nTwinkle 3.2s ease-in-out -1.4s infinite;
 }
 /* Not a sine. The stops are deliberately uneven and some of them are two

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="290" height="26" viewBox="0 0 290 26" fill="none">
+  <!-- A drawn garland, not a ruled line with dots on it. The wire sags and
+       recovers unevenly and every bulb hangs off its own short stem at its
+       own angle, because a string of lights nailed up by somebody never
+       looks like a row of evenly spaced circles.
+
+       The tile is 290 wide and the wire starts and ends at y=7, so it joins
+       itself seamlessly however wide the window is. Five bulbs against a
+       three colour cycle means the colours land differently across each
+       repeat instead of marching. -->
+  <path d="M0 7 C 16 4.2, 34 9.4, 52 8.1 S 88 3.4, 108 6.2 S 146 11.2, 166 8.4 S 204 3.6, 224 6.4 S 262 10.4, 276 8 S 286 7.4, 290 7"
+        stroke="#130d01" stroke-width="2.1" stroke-linecap="round" />
+  <path d="M26 6.6 L 25.4 12.2" stroke="#130d01" stroke-width="1.7" stroke-linecap="round" />
+  <path d="M78 5.2 L 79.1 10.8" stroke="#130d01" stroke-width="1.7" stroke-linecap="round" />
+  <path d="M132 9.6 L 131.2 15.1" stroke="#130d01" stroke-width="1.7" stroke-linecap="round" />
+  <path d="M186 5.6 L 186.8 11.3" stroke="#130d01" stroke-width="1.7" stroke-linecap="round" />
+  <path d="M240 8.8 L 239.3 14.4" stroke="#130d01" stroke-width="1.7" stroke-linecap="round" />
+  <ellipse cx="25.3" cy="17.3" rx="5.5" ry="5.1" fill="#2f6b4f" />
+  <ellipse cx="79.2" cy="15.8" rx="5.2" ry="5.5" fill="#f16147" />
+  <ellipse cx="131.1" cy="20.2" rx="5.6" ry="5.2" fill="#f3b952" />
+  <ellipse cx="186.9" cy="16.4" rx="5.3" ry="5.4" fill="#2f6b4f" />
+  <ellipse cx="239.2" cy="19.5" rx="5.4" ry="5.1" fill="#f16147" />
+</svg>

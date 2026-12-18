@@ -17,7 +17,7 @@ import {
   updateRoomSettings,
 } from "@/lib/actions";
 import { voteCounts } from "@/lib/derive";
-import { MIN_LOCK_MEMBERS, SITE_URL, inviteLink, mmss, relativeTime, roomSize, ruleHelp, ruleLabel, songElapsedS, threshold, thumb, type SkipRule } from "@/lib/format";
+import { MIN_LOCK_MEMBERS, SITE_URL, inviteLink, mmss, relativeTime, roomSize, songElapsedS, threshold, thumb, type SkipRule } from "@/lib/format";
 import { STALLED, useYouTubePlayer } from "@/lib/use-youtube-player";
 import { VoteMeter } from "@/components/VoteMeter";
 import { VerdictOverlay } from "@/components/VerdictOverlay";
@@ -25,8 +25,6 @@ import { Logo } from "@/components/Logo";
 import { InviteQr } from "@/components/host/InviteQr";
 import { Avatar } from "@/components/Avatar";
 import { LyricsPanel } from "@/components/host/LyricsPanel";
-
-const RULES: SkipRule[] = ["majority", "two_thirds", "anyone"];
 
 export function HostConsole() {
   const { loading, notFound, authError, userId, room, members, votes, queue, nowPlaying, queued, elapsedS, isPaused } =
@@ -481,7 +479,7 @@ function SettingsPanel({
   onClose: () => void;
 }) {
   const [name, setName] = useState(roomName);
-  const [rule, setRule] = useState(skipRule);
+  const rule = skipRule;
   const [lock, setLock] = useState(ahoyLock);
   const [autoFill, setAutoFill] = useState(autoFillOn);
   const [busy, setBusy] = useState(false);
@@ -527,26 +525,6 @@ function SettingsPanel({
           Everyone in the room sees this change as soon as you save. The room code
           stays the same, so nobody has to rejoin.
         </div>
-
-        <div style={{ marginTop: 20, fontWeight: 700, fontSize: 14, marginBottom: 8 }}>Skip when</div>
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          {RULES.map((r) => (
-            <button
-              key={r}
-              onClick={() => setRule(r)}
-              className="btn"
-              style={{
-                padding: "10px 16px",
-                fontSize: 14,
-                background: rule === r ? "var(--red)" : "var(--paper)",
-                color: rule === r ? "var(--paper)" : "var(--ink)",
-              }}
-            >
-              {ruleLabel(r)}
-            </button>
-          ))}
-        </div>
-        <div style={{ marginTop: 8, fontSize: 13, color: "var(--brown)" }}>{ruleHelp(rule)}</div>
 
         <label style={{ marginTop: 20, display: "flex", alignItems: "center", gap: 10, fontSize: 14, fontWeight: 600, cursor: "pointer" }}>
           <input type="checkbox" checked={lock} onChange={(e) => setLock(e.target.checked)} />
