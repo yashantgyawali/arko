@@ -28,6 +28,10 @@ import { Avatar } from "@/components/Avatar";
 import { TitleIcon } from "@/components/TitleIcon";
 import { VoteFlights } from "@/components/host/VoteFlights";
 import { usePowerupNews } from "@/lib/use-powerup-news";
+import { Karaoke } from "@/components/host/Karaoke";
+
+/** Whether this host wants the words on the video. */
+const KARAOKE_KEY = "arko:karaoke";
 
 export function HostConsole() {
   const { loading, notFound, authError, userId, room, members, votes, queue, nowPlaying, queued, elapsedS, isPaused } =
@@ -182,6 +186,26 @@ export function HostConsole() {
   // Snapshotting here, during render, catches the tally the instant it
   // changes, while `votes` still belongs to the song that just got voted on.
   const powerupNews = usePowerupNews(room);
+  const [karaoke, setKaraoke] = useState(true);
+  // Read in an effect rather than during render: the console is rendered on
+  // the server first, and an inline read would mismatch on hydration.
+  useEffect(() => {
+    try {
+      setKaraoke(window.localStorage.getItem(KARAOKE_KEY) !== "off");
+    } catch {
+      // Private browsing. It still toggles, it just will not be remembered.
+    }
+  }, []);
+  const toggleKaraoke = () => {
+    setKaraoke((on) => {
+      try {
+        window.localStorage.setItem(KARAOKE_KEY, on ? "off" : "on");
+      } catch {
+        // As above.
+      }
+      return !on;
+    });
+  };
   const verdictTallyRef = useRef<{ nein: number; ahoy: number; total: number } | null>(null);
   const lastVerdictAtRef = useRef<string | null>(null);
   const { nein: liveNein, ahoy: liveAhoy } = voteCounts(votes);
@@ -329,6 +353,13 @@ export function HostConsole() {
                   two hundred pixels tall, so the same bar is pushed just
                   below it rather than covering a third of the song. */}
               <div className="stage-bar">
+                {/* Inside the bar, above the keys, rather than floating
+                    somewhere over the video. The bar is anchored to the
+                    bottom and grows upward, so the words clear the buttons
+                    at every size without a number to keep in step, and the
+                    bar's own scrim is what makes them readable over a
+                    bright frame. */}
+                {karaoke && !presenting && <Karaoke />}
                 <div className="stage-keys">
                 <button
                   onClick={() => {
@@ -360,6 +391,15 @@ export function HostConsole() {
                 >
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 5.5v13l9-6.5z" /><rect x="15.5" y="5.5" width="3.2" height="13" rx="1.1" /></svg>
                   <span>Skip</span>
+                </button>
+                <button
+                  onClick={toggleKaraoke}
+                  className={karaoke ? "stage-key stage-key-on" : "stage-key"}
+                  aria-pressed={karaoke}
+                  aria-label={karaoke ? "Hide the words" : "Show the words"}
+                >
+                  <TitleIcon name="megaphone" color="currentColor" size={20} />
+                  <span>Words</span>
                 </button>
                 </div>
 
@@ -408,6 +448,8 @@ export function HostConsole() {
                     </div>
                   )}
                   <div className="present-foot">
+                    {karaoke && <Karaoke />}
+                    <div className="present-foot-row">
                     <div className="present-song">
                       <div className="present-title">{nowPlaying.title}</div>
                       <div className="present-by">
@@ -427,6 +469,7 @@ export function HostConsole() {
                       <div className="present-tally">
                         {nein} Nein <span>·</span> {ahoy} Ahoy
                       </div>
+                    </div>
                     </div>
                   </div>
                 </div>

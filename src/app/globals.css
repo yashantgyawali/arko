@@ -1628,9 +1628,12 @@ body:has(.guest-shell) .lights {
      the song and the vote get their own line above them rather than
      squeezing in either side. One pixel of clearance is not clearance. */
   padding: 90px 36px 122px;
+  /* A column now: the words sit above the song line, and the foot's own
+     bottom padding is what holds the whole lot clear of the keys. No
+     number here has to be kept in step with the height of the words. */
   display: flex;
-  align-items: flex-end;
-  gap: 32px;
+  flex-direction: column;
+  gap: 20px;
   background: linear-gradient(to top, rgba(19, 13, 1, 0.82), rgba(19, 13, 1, 0));
 }
 .present-song {
@@ -1770,4 +1773,116 @@ body:has(.guest-shell) .lights {
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
   animation: nRise 320ms cubic-bezier(0, 0.35, 0, 1.25) both;
   pointer-events: none;
+}
+
+/* The words on the video, karaoke style: the line sits in outline and a
+   bright copy wipes across it over exactly as long as the line lasts. */
+.karaoke {
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 0 24px;
+  text-align: center;
+  pointer-events: none;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
+}
+.karaoke-side {
+  max-width: 90%;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(13px, 1.5vw, 22px);
+  line-height: 1.2;
+  color: rgba(250, 241, 228, 0.45);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.karaoke-line {
+  position: relative;
+  max-width: 94%;
+}
+.karaoke-ghost,
+.karaoke-fill {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(19px, 2.9vw, 46px);
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+  display: block;
+}
+.karaoke-ghost {
+  color: rgba(250, 241, 228, 0.42);
+  -webkit-text-stroke: 1px rgba(19, 13, 1, 0.35);
+}
+/* Laid exactly over the outline, revealed left to right. Same text, same
+   box, so the two never disagree about where a word sits even as the line
+   wraps. */
+.karaoke-fill {
+  position: absolute;
+  inset: 0;
+  color: var(--yellow);
+  -webkit-text-stroke: 1px rgba(19, 13, 1, 0.55);
+  clip-path: inset(0 100% 0 0);
+  animation: nSing linear both;
+}
+@keyframes nSing {
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+/* The toggle, lit while the words are up. */
+.stage-key-on {
+  background: var(--yellow);
+  color: var(--ink);
+  border-color: var(--ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .karaoke-fill {
+    animation: none;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* The row the foot used to be, now that the words sit above it. */
+.present-foot-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 32px;
+  width: 100%;
+}
+/* On the big screen the words are the point, so they get the room. */
+.stage-present .karaoke {
+  margin-bottom: 0;
+  gap: 8px;
+}
+.stage-present .karaoke-ghost,
+.stage-present .karaoke-fill {
+  font-size: clamp(26px, 3.6vw, 58px);
+}
+.stage-present .karaoke-side {
+  font-size: clamp(15px, 1.7vw, 26px);
+}
+
+/* On a phone the stage is barely two hundred pixels tall, and three lines
+   of song plus the keys do not fit in it. The line being sung is the part
+   worth keeping, so the neighbours go and it is capped at two lines.
+   Present mode is exempt: there the whole screen is the stage. */
+@media (max-width: 760px) {
+  .stage:not(.stage-present) .karaoke {
+    margin-bottom: 8px;
+  }
+  .stage:not(.stage-present) .karaoke-side {
+    display: none;
+  }
+  .stage:not(.stage-present) .karaoke-ghost,
+  .stage:not(.stage-present) .karaoke-fill {
+    font-size: 15px;
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
 }
