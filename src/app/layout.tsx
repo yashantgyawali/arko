@@ -3,6 +3,7 @@ import { Manrope, Patrick_Hand, Atkinson_Hyperlegible } from "next/font/google";
 import "./globals.css";
 import { Seasonal } from "@/components/Seasonal";
 import { IconSprite } from "@/components/IconSprite";
+import { SITE_URL } from "@/lib/format";
 
 const manrope = Manrope({
   variable: "--font-manrope",
@@ -23,8 +24,30 @@ const atkinson = Atkinson_Hyperlegible({
 });
 
 export const metadata: Metadata = {
-  title: "arko — everyone votes",
-  description: "Everyone votes. The room decides what plays next.",
+  // Every relative URL in any page's metadata resolves against this, which
+  // is what makes an unfurled link show a picture instead of nothing.
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "arko — the shared playlist app the whole room votes on",
+    template: "%s · arko",
+  },
+  description:
+    "Everyone adds songs from their own phone and the room votes the bad ones off. Free, no app, no sign up.",
+  applicationName: "arko",
+  openGraph: {
+    type: "website",
+    siteName: "arko",
+    url: SITE_URL,
+    title: "arko — the shared playlist app the whole room votes on",
+    description:
+      "Everyone adds songs from their own phone and the room votes the bad ones off. Free, no app, no sign up.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "arko — the shared playlist app the whole room votes on",
+    description:
+      "Everyone adds songs from their own phone and the room votes the bad ones off. Free, no app, no sign up.",
+  },
 };
 
 export const viewport: Viewport = {
