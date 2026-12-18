@@ -716,6 +716,69 @@ input[type="checkbox"] {
   transform: translateY(34px);
   animation: nSettle 180s ease-in-out infinite;
 }
+/* Snow piles up on the tab bar, because in a room the bar is the floor: the
+   drift down at the bottom of the window is behind it and nobody ever sees
+   it there.
+
+   It lands on the top edge and fills downward into the bar itself, where
+   white on ink actually reads. On the beige above it, white on cream does
+   not, which is why only the humps poke out up there.
+
+   It never takes a tap, and it melts off the icons every couple of minutes
+   regardless, so the bar is always a bar first and weather second. */
+[data-season="christmas"] .tabbar {
+  position: relative;
+}
+[data-season="christmas"] .tabbar::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  /* nine pixels proud of the bar, eighteen down into it */
+  top: -9px;
+  height: 27px;
+  pointer-events: none;
+  background:
+    radial-gradient(21px 11px at 30px 100%, #fff 0 99.5%, transparent 100%),
+    radial-gradient(29px 9px at 79px 100%, #fff 0 99.5%, transparent 100%),
+    linear-gradient(#fff 0 0);
+  /* Three repeats, no two the same width, so the humps never line up into a
+     pattern you can count. */
+  background-size:
+    101px 11px,
+    147px 9px,
+    100% calc(100% - 9px);
+  background-position:
+    0 0,
+    0 2px,
+    0 100%;
+  background-repeat: repeat-x;
+  /* The faintest edge, or the part sitting above the bar disappears into
+     the page, which is nearly the same colour. */
+  filter: drop-shadow(0 -1px 0 rgba(19, 13, 1, 0.13));
+  /* Revealed top down by clipping rather than grown by height, so nothing
+     on the page is laid out twice. */
+  clip-path: inset(0 0 100% 0);
+  animation: nLedge 180s ease-in-out infinite;
+}
+@keyframes nLedge {
+  /* bare bar */
+  0% {
+    clip-path: inset(0 0 100% 0);
+  }
+  /* as deep as it gets, which is the top of the icons and no further */
+  46% {
+    clip-path: inset(0 0 0 0);
+  }
+  /* going, slowly enough that nobody watches it happen */
+  64% {
+    clip-path: inset(0 0 26% 0);
+  }
+  100% {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+
 @keyframes nSettle {
   /* nothing on the ground yet */
   0% {
@@ -738,7 +801,8 @@ input[type="checkbox"] {
    less movement. The lights stay lit, they just stop breathing. */
 @media (prefers-reduced-motion: reduce) {
   .snow,
-  .drift {
+  .drift,
+  .tabbar::before {
     display: none;
   }
   .lights::after {

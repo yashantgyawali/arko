@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { useRoomContext } from "@/lib/room-context";
 import { mmss, thumb } from "@/lib/format";
 import { removeFromQueue, reorderMyQueue } from "@/lib/actions";
+import { TitleIcon } from "@/components/TitleIcon";
 
 const CARD_BG = "var(--paper)";
 const CARD_BORDER = "var(--brown)";
@@ -261,8 +262,19 @@ export function YourSongs() {
         })}
       </div>
       {rows.length === 0 && (
-        <div style={{ marginTop: 12, fontSize: 14, color: MUTED, padding: "4px 2px" }}>
-          Nothing of yours in the queue. Go add something.
+        <div
+          style={{
+            marginTop: 12,
+            display: "flex",
+            alignItems: "center",
+            gap: 12,
+            fontSize: 14,
+            color: MUTED,
+            padding: "4px 2px",
+          }}
+        >
+          <TitleIcon name="jack-plug" color="var(--brown)" size={30} />
+          <span>Nothing of yours in the queue. Go add something.</span>
         </div>
       )}
     </>

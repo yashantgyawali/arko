@@ -7,6 +7,7 @@ import { mmss, roomSize, threshold, thumb, thumbHi, type SkipRule } from "@/lib/
 import { VoteMeter } from "@/components/VoteMeter";
 import { Logo } from "@/components/Logo";
 import { LyricsTicker } from "@/components/guest/LyricsTicker";
+import { TitleIcon } from "@/components/TitleIcon";
 
 export function NowPlaying() {
   const { room, members, votes, myMember, nowPlaying, elapsedS, isPaused } = useRoomContext();
@@ -17,7 +18,12 @@ export function NowPlaying() {
     return (
       <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", padding: 40, textAlign: "center" }}>
         <div>
-          <div style={{ fontFamily: "var(--font-hand)", fontSize: 22, color: "var(--red)" }}>quiet for now</div>
+          <div style={{ display: "flex", justifyContent: "center" }}>
+            <TitleIcon name="sitting-dog" color="var(--brown)" size={56} />
+          </div>
+          <div style={{ marginTop: 10, fontFamily: "var(--font-hand)", fontSize: 22, color: "var(--red)" }}>
+            quiet for now
+          </div>
           <div style={{ marginTop: 6, fontSize: 15, color: "var(--brown)" }}>
             Nothing&apos;s queued. Go add something the room will love.
           </div>
