@@ -126,10 +126,11 @@ export function JoinForm({ initialCode }: { initialCode: string }) {
         padding: "56px 24px calc(24px + var(--safe-b))",
         maxWidth: 440,
         margin: "0 auto",
+        textAlign: "center",
       }}
     >
       <Logo height={56} />
-      <div style={{ marginTop: 14, fontSize: 19, lineHeight: 1.45, maxWidth: 290 }}>
+      <div style={{ marginTop: 14, fontSize: 19, lineHeight: 1.45, maxWidth: 290, marginInline: "auto" }}>
         Everyone votes. The room decides what plays next.
       </div>
 
@@ -140,7 +141,7 @@ export function JoinForm({ initialCode }: { initialCode: string }) {
         <BackIn compact />
       </div>
 
-      <div style={{ marginTop: 30, display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12 }}>
+      <div style={{ marginTop: 30, display: "flex", alignItems: "baseline", justifyContent: "center", gap: 12 }}>
         <span style={{ fontWeight: 700, fontSize: 14 }}>Room code</span>
         {codeFromLink && (
           <button
@@ -167,7 +168,7 @@ export function JoinForm({ initialCode }: { initialCode: string }) {
         )}
       </div>
 
-      <label htmlFor="join-name" style={{ marginTop: 24, fontWeight: 700, fontSize: 14 }}>
+      <label htmlFor="join-name" style={{ marginTop: 24, fontWeight: 700, fontSize: 14, display: "block" }}>
         Your name
       </label>
       {/* The face is part of the field, not a step before it. */}

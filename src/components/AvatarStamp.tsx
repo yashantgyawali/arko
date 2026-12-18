@@ -48,17 +48,23 @@ export function AvatarStamp({
       <span key={hop} className="blob-hop" style={{ display: "block" }}>
         <Avatar avatar={key} name={name || "your face"} size={40} />
       </span>
-      {/* The dot says which way this goes: tap for the next one. */}
+      {/* Shuffle, on the corner of the blob: tap it for another one. */}
       <span className="stamp-next" aria-hidden="true">
-        <svg width="12" height="12" viewBox="0 0 24 24" focusable="false">
-          <path
-            d="M9 5l7 7-7 7"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
+        <svg
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          focusable="false"
+        >
+          <path d="M3 6h4l10 12h4" />
+          <path d="M3 18h4l10-12h4" />
+          <path d="M18 2.5 21.5 6 18 9.5" />
+          <path d="M18 14.5 21.5 18 18 21.5" />
         </svg>
       </span>
     </button>
