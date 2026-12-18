@@ -334,6 +334,21 @@ export default function LandingPage() {
           </a>
           .
         </div>
+        <div style={{ marginTop: 4 }}>
+          Faces by{" "}
+          <a href="https://www.dicebear.com" rel="noopener noreferrer" style={{ color: "var(--brown)" }}>
+            DiceBear
+          </a>
+          . Croodles by vijay verma, used under{" "}
+          <a
+            href="https://creativecommons.org/licenses/by/4.0/"
+            rel="noopener noreferrer"
+            style={{ color: "var(--brown)" }}
+          >
+            CC BY 4.0
+          </a>
+          .
+        </div>
       </footer>
 
       {/* Tells a search engine what this is and answers the questions people

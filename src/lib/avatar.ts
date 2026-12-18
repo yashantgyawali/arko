@@ -1,10 +1,11 @@
 /**
  * Everybody's face.
  *
- * The drawing is not ours: the avatars come from DiceBear's "thumbs" set,
- * which is public domain (CC0 1.0), generated on this machine from a seed.
- * No network call, no account, and the same seed always draws the same face,
- * so a member row only has to carry four small numbers.
+ * The drawing is not ours: the avatars come from three of DiceBear's sets,
+ * generated on this machine from a seed. No network call, no account, and
+ * the same seed always draws the same face, so a member row only has to
+ * carry four small numbers. The first of those four also decides which of
+ * the three sets the face comes from.
  *
  * Those four numbers are the whole stored format, and they are kept in that
  * shape on purpose: the database validates an avatar against

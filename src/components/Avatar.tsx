@@ -1,12 +1,23 @@
 import { createAvatar } from "@dicebear/core";
-import { thumbs } from "@dicebear/collection";
+import { croodlesNeutral, loreleiNeutral, notionistsNeutral } from "@dicebear/collection";
 import { avatarFromName, parseAvatar } from "@/lib/avatar";
 
 /**
- * The colours a face can come in. arko's own palette rather than DiceBear's,
- * every one of them light enough that the black eyes and mouth read on top.
+ * Three sets, not one.
+ *
+ * All three are drawn as line work rather than solid shapes, so they read as
+ * one family even though three different people drew them. Which one a face
+ * comes from is decided by the first number in its seed, which means no
+ * avatar already stored has to change for this.
+ *
+ * notionistsNeutral and loreleiNeutral are public domain. croodlesNeutral is
+ * CC BY 4.0, credited in the footer on the landing page.
  */
-const SHAPE_COLORS = [
+/**
+ * The colours a face sits on. arko's own palette, every one of them light
+ * enough that black line work reads on top.
+ */
+const BACKGROUNDS = [
   "f4513c", // tomato
   "ff8a3d", // orange
   "ffd02e", // yellow
@@ -28,15 +39,25 @@ function svgFor(seed: string): string {
   const hit = drawn.get(seed);
   if (hit) return hit;
 
-  const svg = createAvatar(thumbs, {
+  // The three sets' option types do not unify, so each gets its own call.
+  // Everything passed is the same: arko's colours behind the line work, and
+  // a circle, which is the one thing all three have in common and the thing
+  // that stops a scoreboard looking like three different apps.
+  const opts = {
     seed,
-    shapeColor: SHAPE_COLORS,
-    // The face sits on whatever is behind it: a white field, a beige card,
-    // the host's dark rail. A painted background would box it in.
-    backgroundColor: ["transparent"],
-    radius: 0,
-    scale: 88,
-  }).toString();
+    backgroundColor: BACKGROUNDS,
+    backgroundType: ["solid" as const],
+    radius: 50,
+    scale: 78,
+  };
+  const which = (parseInt(seed.split(".")[0], 10) || 0) % 3;
+  const svg = (
+    which === 0
+      ? createAvatar(notionistsNeutral, opts)
+      : which === 1
+        ? createAvatar(croodlesNeutral, opts)
+        : createAvatar(loreleiNeutral, opts)
+  ).toString();
 
   if (drawn.size >= MAX_CACHED) drawn.clear();
   drawn.set(seed, svg);
@@ -58,7 +79,7 @@ export function Avatar({
   avatar?: string | null;
   name: string;
   size?: number;
-  /** Kept so older call sites still type-check. The set has no props. */
+  /** Kept so older call sites still type-check. The sets have no props. */
   showProp?: boolean;
 }) {
   const seed = (parseAvatar(avatar) ?? avatarFromName(name)).seed;
