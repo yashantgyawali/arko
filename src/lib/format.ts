@@ -29,6 +29,19 @@ export function thumb(videoId: string): string {
   return `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`;
 }
 
+/**
+ * Normalize typed input into a room code. Applied at submit, never per
+ * keystroke — rewriting the field while someone is typing fights every
+ * Android keyboard that composes a word before it commits one.
+ *
+ * Lives here rather than beside the input it serves, because the server
+ * renders invite cards from codes out of a URL and cannot import from a
+ * client module to do it.
+ */
+export function normalizeCode(raw: string): string {
+  return raw.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
+}
+
 export function thumbHi(videoId: string): string {
   return `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`;
 }

@@ -219,6 +219,7 @@ export type Database = {
         Args: { p_code: string; p_display_name: string; p_avatar?: string | null }
         Returns: Database["public"]["Tables"]["rooms"]["Row"]
       }
+      room_card_name: { Args: { p_code: string }; Returns: string | null }
       set_my_avatar: {
         Args: { p_room_id: string; p_avatar: string | null }
         Returns: undefined

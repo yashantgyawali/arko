@@ -1,9 +1,6 @@
 "use client";
 
-/** Normalize typed input into a room code. Applied at submit, never per-keystroke. */
-export function normalizeCode(raw: string): string {
-  return raw.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
-}
+export { normalizeCode } from "@/lib/format";
 
 /**
  * Read-only display of a room code as four chunky cells.
