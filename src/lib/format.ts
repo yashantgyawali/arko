@@ -33,10 +33,6 @@ export function thumbHi(videoId: string): string {
   return `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`;
 }
 
-export function initial(name: string): string {
-  return (name.trim()[0] || "?").toUpperCase();
-}
-
 /**
  * The host never votes — only guests do (the console has "Skip now" instead,
  * an explicit override). Counting the host toward "how many people are in

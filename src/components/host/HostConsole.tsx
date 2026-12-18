@@ -18,12 +18,13 @@ import {
   updateRoomSettings,
 } from "@/lib/actions";
 import { voteCounts } from "@/lib/derive";
-import { MIN_LOCK_MEMBERS, SITE_URL, initial, inviteLink, mmss, relativeTime, roomSize, ruleHelp, ruleLabel, songElapsedS, threshold, thumb, type SkipRule } from "@/lib/format";
+import { MIN_LOCK_MEMBERS, SITE_URL, inviteLink, mmss, relativeTime, roomSize, ruleHelp, ruleLabel, songElapsedS, threshold, thumb, type SkipRule } from "@/lib/format";
 import { STALLED, useYouTubePlayer } from "@/lib/use-youtube-player";
 import { VoteMeter } from "@/components/VoteMeter";
 import { VerdictOverlay } from "@/components/VerdictOverlay";
 import { Logo } from "@/components/Logo";
 import { InviteQr } from "@/components/host/InviteQr";
+import { Avatar } from "@/components/Avatar";
 import { LyricsPanel } from "@/components/host/LyricsPanel";
 
 const RULES: SkipRule[] = ["majority", "two_thirds", "anyone"];
@@ -309,8 +310,8 @@ export function HostConsole() {
           <div style={{ display: "flex", alignItems: "center", gap: 14, flex: "none" }}>
             <div style={{ display: "flex", paddingLeft: 9 }}>
               {members.slice(0, 6).map((m) => (
-                <div key={m.id} className="avatar" style={{ width: 36, height: 36, fontSize: 14, marginLeft: -9 }}>
-                  {initial(m.display_name)}
+                <div key={m.id} style={{ marginLeft: -9 }}>
+                  <Avatar avatar={m.avatar} name={m.display_name} size={36} />
                 </div>
               ))}
             </div>
@@ -479,7 +480,7 @@ export function HostConsole() {
                       <div style={{ fontSize: 13, color: "var(--brown)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{q.artist}</div>
                     </div>
                     <div className="queue-col-by" style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
-                      <div className="avatar" style={{ width: 26, height: 26, fontSize: 11 }}>{initial(by?.display_name ?? "?")}</div>
+                      <Avatar avatar={by?.avatar} name={by?.display_name ?? "?"} size={26} />
                       <span style={{ fontSize: 13, fontWeight: 600, color: "var(--brown)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                         {by?.display_name ?? "someone"}
                       </span>
@@ -529,7 +530,7 @@ export function HostConsole() {
                   const verb = q.status === "played" ? "kept" : q.status === "skipped" ? "was skipped" : "added";
                   return (
                     <div key={q.id} style={{ display: "flex", gap: 11, alignItems: "flex-start" }}>
-                      <div className="avatar" style={{ width: 28, height: 28, fontSize: 11 }}>{initial(by?.display_name ?? "?")}</div>
+                      <Avatar avatar={by?.avatar} name={by?.display_name ?? "?"} size={28} />
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontSize: 14, textWrap: "pretty" }}>
                           {by?.display_name ?? "someone"} {q.status === "queued" ? "added" : verb} {q.title}
@@ -547,7 +548,7 @@ export function HostConsole() {
                 {ranked.slice(0, 5).map((m, i) => (
                   <div key={m.id} style={{ display: "flex", alignItems: "center", gap: 11 }}>
                     <span style={{ width: 14, fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 13, color: "var(--brown)", flex: "none" }}>{i + 1}</span>
-                    <div className="avatar" style={{ width: 28, height: 28, fontSize: 11 }}>{initial(m.display_name)}</div>
+                    <Avatar avatar={m.avatar} name={m.display_name} size={28} />
                     <span style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                       {m.display_name}
                     </span>
@@ -644,7 +645,7 @@ function RoomMembers({ room, members }: { room: RoomRow; members: MemberRow[] })
           const confirming = confirmId === m.id;
           return (
             <div key={m.id} style={{ display: "flex", alignItems: "center", gap: 11 }}>
-              <div className="avatar" style={{ width: 30, height: 30, fontSize: 12 }}>{initial(m.display_name)}</div>
+              <Avatar avatar={m.avatar} name={m.display_name} size={30} />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 14, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                   {m.display_name}

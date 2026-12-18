@@ -27,6 +27,30 @@ export function BackIn({ compact = false }: { compact?: boolean }) {
 export function BackInList({ rooms, compact = false }: { rooms: SavedRoom[]; compact?: boolean }) {
   if (rooms.length === 0) return null;
 
+  // One loud button per page. A page that is already asking you to join a
+  // room should not also be shouting about a different one.
+  if (compact) {
+    return (
+      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+        {rooms.map((room) => (
+          <Link
+            key={room.code}
+            href={roomHref(room)}
+            style={{
+              fontSize: 14.5,
+              fontWeight: 700,
+              color: "var(--red)",
+              textDecoration: "underline",
+              textUnderlineOffset: 3,
+            }}
+          >
+            Go back to {room.name} →
+          </Link>
+        ))}
+      </div>
+    );
+  }
+
   return (
     <div
       style={{
@@ -40,9 +64,9 @@ export function BackInList({ rooms, compact = false }: { rooms: SavedRoom[]; com
       <div
         style={{
           fontFamily: "var(--font-hand)",
-          fontSize: compact ? 17 : 19,
+          fontSize: 19,
           color: "var(--red)",
-          textAlign: compact ? "left" : "center",
+          textAlign: "center",
         }}
       >
         {rooms.length > 1 ? "the music is still on" : "the music is still on in there"}
@@ -59,7 +83,7 @@ export function BackInList({ rooms, compact = false }: { rooms: SavedRoom[]; com
             alignItems: "center",
             gap: 12,
             width: "100%",
-            padding: compact ? "12px 16px" : "14px 18px",
+            padding: "14px 18px",
             textDecoration: "none",
             textAlign: "left",
           }}
@@ -68,7 +92,7 @@ export function BackInList({ rooms, compact = false }: { rooms: SavedRoom[]; com
             <span
               style={{
                 display: "block",
-                fontSize: compact ? 16 : 18,
+                fontSize: 18,
                 fontWeight: 800,
                 overflow: "hidden",
                 textOverflow: "ellipsis",

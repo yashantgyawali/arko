@@ -17,13 +17,23 @@ export async function createRoom(name: string, skipRule: SkipRule, autoFill: boo
   return data;
 }
 
-export async function joinRoom(code: string, displayName: string) {
+export async function joinRoom(code: string, displayName: string, avatar: string) {
   const { data, error } = await supabase.rpc("join_room", {
     p_code: code.toUpperCase(),
     p_display_name: displayName,
+    p_avatar: avatar,
   });
   if (error) throw error;
   return data;
+}
+
+/** Changing your face mid-night. Everyone sees it on the next realtime tick. */
+export async function setMyAvatar(roomId: string, avatar: string) {
+  const { error } = await supabase.rpc("set_my_avatar", {
+    p_room_id: roomId,
+    p_avatar: avatar,
+  });
+  if (error) throw error;
 }
 
 export async function castVote(

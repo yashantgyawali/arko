@@ -6,8 +6,9 @@
  * asks for once, and far too much to carry in the page's JavaScript, where
  * every phone would pay for all of them to show five.
  *
- * The symbols are drawn in currentColor, so the colour is set here on the
- * <svg> and inherits across the file boundary into the referenced drawing.
+ * The sprite is put into the page by <IconSprite />, so this points at a
+ * symbol in the same document. The symbols are drawn in currentColor, so the
+ * colour set here on the <svg> is the colour that comes out.
  */
 
 /**
@@ -41,7 +42,7 @@ export function TitleIcon({
 }) {
   return (
     <svg width={size} height={size} style={{ color }} aria-hidden="true" focusable="false">
-      <use href={`/title-icons.svg#${name}`} />
+      <use href={`#${name}`} />
     </svg>
   );
 }

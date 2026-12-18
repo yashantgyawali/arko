@@ -2,9 +2,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRoomContext } from "@/lib/room-context";
-import { MIN_LOCK_MEMBERS, initial, roomSize, threshold, type SkipRule } from "@/lib/format";
+import { MIN_LOCK_MEMBERS, roomSize, threshold, type SkipRule } from "@/lib/format";
 import { titleLeader, titlesForRoom } from "@/lib/titles";
 import { TitleIcon, inkFor } from "@/components/TitleIcon";
+import { Avatar } from "@/components/Avatar";
 import { YourSongs } from "@/components/guest/YourSongs";
 
 const CARD_BG = "var(--paper)";
@@ -109,9 +110,7 @@ export function RoomTab({ onShare, onLeave }: { onShare: () => void; onLeave: ()
                 <div style={{ width: 22, textAlign: "center", fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 15, color: MUTED, flex: "none" }}>
                   {i + 1}
                 </div>
-                <div className="avatar" style={{ width: 38, height: 38, fontSize: 15 }}>
-                  {initial(m.display_name)}
-                </div>
+                <Avatar avatar={m.avatar} name={m.display_name} size={38} />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontWeight: 700, fontSize: 15 }}>{mine ? "You" : m.display_name}</div>
                   <div style={{ fontSize: 12, color: MUTED }}>

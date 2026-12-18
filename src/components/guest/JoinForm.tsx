@@ -8,6 +8,9 @@ import { CodeCells, CodeInput, normalizeCode } from "@/components/CodeCells";
 import { useAnonAuth } from "@/lib/use-anon-auth";
 import { joinRoom } from "@/lib/actions";
 import { getSavedName, saveName } from "@/lib/saved-name";
+import { getSavedAvatar, saveAvatar } from "@/lib/saved-avatar";
+import { AvatarPicker } from "@/components/AvatarPicker";
+import { DEFAULT_AVATAR, formatAvatar, randomAvatar, type Avatar } from "@/lib/avatar";
 
 function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
   return Promise.race([
@@ -26,6 +29,7 @@ export function JoinForm({ initialCode }: { initialCode: string }) {
   const { ready, error: authError, ensure } = useAnonAuth();
   const [code, setCode] = useState(initialCode);
   const [name, setName] = useState("");
+  const [avatar, setAvatar] = useState<Avatar>(DEFAULT_AVATAR);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -41,6 +45,11 @@ export function JoinForm({ initialCode }: { initialCode: string }) {
   useEffect(() => {
     const saved = getSavedName();
     if (saved) setName(saved);
+    // The face they used last time, or a fresh roll. Rolled here rather than
+    // in the initial state: a random face drawn while server-rendering and
+    // drawn again on the client is two different faces, which React treats
+    // as a broken page.
+    setAvatar(getSavedAvatar() ?? randomAvatar());
   }, []);
 
   // normalize once, here — never inside onChange, which would fight the IME
@@ -88,8 +97,13 @@ export function JoinForm({ initialCode }: { initialCode: string }) {
         setBusy(false);
         return;
       }
-      const room = await withTimeout(joinRoom(cleanCode, name.trim()), 12000, "Joining");
+      const room = await withTimeout(
+        joinRoom(cleanCode, name.trim(), formatAvatar(avatar)),
+        12000,
+        "Joining",
+      );
       saveName(name.trim());
+      saveAvatar(avatar);
       router.push(`/room/${room.code}`);
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err ?? "");
@@ -120,8 +134,9 @@ export function JoinForm({ initialCode }: { initialCode: string }) {
       </div>
 
       {/* Someone who already has a room open and came here anyway probably
-          wanted the room, not the form. */}
-      <div style={{ marginTop: 22 }}>
+          wanted the room, not the form — but they came to this page to join
+          something, so this stays a line of text, not a second red button. */}
+      <div style={{ marginTop: 16 }}>
         <BackIn compact />
       </div>
 
@@ -152,7 +167,12 @@ export function JoinForm({ initialCode }: { initialCode: string }) {
         )}
       </div>
 
-      <label htmlFor="join-name" style={{ marginTop: 24, fontWeight: 700, fontSize: 14 }}>
+      <div style={{ marginTop: 24, fontWeight: 700, fontSize: 14 }}>You</div>
+      <div style={{ marginTop: 8 }}>
+        <AvatarPicker value={avatar} onChange={setAvatar} name={name} />
+      </div>
+
+      <label htmlFor="join-name" style={{ marginTop: 16, fontWeight: 700, fontSize: 14 }}>
         Your name
       </label>
       <input
