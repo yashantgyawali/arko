@@ -2052,3 +2052,154 @@ body:has(.guest-shell) .lights-rail {
   border-color: var(--paper);
   transform: translateY(-1px);
 }
+
+/* ---------- loves ---------- */
+/* Up the right-hand side, out of the way of the words and the keys. The
+   lane is clipped so a heart cannot wander off over the page. */
+.love-floats {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 110px;
+  z-index: 6;
+  overflow: hidden;
+  pointer-events: none;
+}
+.love-float {
+  position: absolute;
+  /* Clear of the keys at the foot of both screens, so a heart never passes
+     over the thing somebody is reaching for. */
+  bottom: 28%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  color: var(--red);
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
+  animation: nLoveUp 2.5s ease-out both;
+}
+.love-float-who {
+  max-width: 86px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 11px;
+  color: var(--paper);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+}
+@keyframes nLoveUp {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.55) rotate(-4deg);
+  }
+  14% {
+    opacity: 1;
+    transform: translateY(0) scale(1.14) rotate(5deg);
+  }
+  28% {
+    transform: translateY(-22px) scale(1) rotate(-7deg);
+  }
+  64% {
+    opacity: 1;
+    transform: translateY(-96px) rotate(8deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-168px) rotate(-4deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .love-float {
+    animation: nLoveHold 2.5s ease-out both;
+  }
+  @keyframes nLoveHold {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    15%,
+    75% {
+      opacity: 1;
+    }
+  }
+}
+/* The heart itself. A pill once the room has started loving the song, so
+   the number has somewhere to sit. */
+.np-tool-love {
+  width: auto;
+  min-width: 38px;
+  gap: 6px;
+  padding: 0 11px;
+  grid-auto-flow: column;
+}
+.np-tool-love.is-loved {
+  color: var(--red);
+  border-color: var(--red);
+  background: rgba(19, 13, 1, 0.66);
+}
+.np-tool-count {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--paper);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .np-tool-love.is-loved svg {
+    animation: nStamp 340ms ease;
+  }
+}
+
+/* The songs you hearted, on your own tab. Flat rows rather than cards: the
+   list grows all night and a stack of boxes would bury the rest of it. */
+.loved-list {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 2px solid var(--ink);
+}
+.loved-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 2px;
+  border-bottom: 2px solid var(--ink);
+}
+.loved-text {
+  flex: 1;
+  min-width: 0;
+}
+.loved-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.loved-by {
+  margin-top: 1px;
+  font-size: 12px;
+  color: var(--brown);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.loved-copy {
+  flex: none;
+  padding: 7px 12px;
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 12px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-sm);
+}
+.loved-copy:hover {
+  background: var(--yellow);
+}

@@ -14,8 +14,19 @@ const CARD_BORDER = "var(--brown)";
 const MUTED = "var(--brown)";
 
 export function RoomTab({ onShare, onLeave }: { onShare: () => void; onLeave: () => void }) {
-  const { room, members, myMember, queue } = useRoomContext();
+  const { room, members, myMember, queue, loves } = useRoomContext();
   const [shopping, setShopping] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  // Newest first: the last thing you loved is the one you are still humming.
+  const myLoved = useMemo(() => {
+    if (!myMember) return [];
+    const mine = loves
+      .filter((l) => l.member_id === myMember.id)
+      .sort((a, b) => b.created_at.localeCompare(a.created_at));
+    return mine
+      .map((l) => queue.find((q) => q.id === l.queue_item_id))
+      .filter((q): q is NonNullable<typeof q> => !!q);
+  }, [loves, queue, myMember]);
   // Two taps to leave: it deletes your member row, so your score goes with it
   // and a mis-tap would be genuinely annoying to undo.
   const [armed, setArmed] = useState(false);
@@ -121,6 +132,43 @@ export function RoomTab({ onShare, onLeave }: { onShare: () => void; onLeave: ()
               />
               <TitleIcon name="treasure-map" color="var(--ink)" size={24} />
             </button>
+          </div>
+        )}
+
+        {/* The songs you hearted tonight, with the link to each, so the night
+            is something you can take home rather than something that ends
+            when the host closes the tab. */}
+        {myMember && myLoved.length > 0 && (
+          <div style={{ marginTop: 28 }}>
+            <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 22 }}>
+              Songs you loved
+            </div>
+            <div style={{ marginTop: 3, fontSize: 13, color: MUTED, textWrap: "pretty" }}>
+              Yours to keep. Tap the link to take one with you.
+            </div>
+            <ul className="loved-list">
+              {myLoved.map((q) => (
+                <li key={q.id} className="loved-row">
+                  <div className="loved-text">
+                    <div className="loved-title">{q.title}</div>
+                    <div className="loved-by">{q.artist}</div>
+                  </div>
+                  <button
+                    className="loved-copy tap"
+                    onClick={() => {
+                      navigator.clipboard
+                        ?.writeText(`https://www.youtube.com/watch?v=${q.video_id}`)
+                        .catch(() => {});
+                      setCopiedId(q.id);
+                      window.setTimeout(() => setCopiedId((c) => (c === q.id ? null : c)), 1500);
+                    }}
+                    aria-label={`Copy the YouTube link for ${q.title}`}
+                  >
+                    {copiedId === q.id ? "Copied" : "Copy link"}
+                  </button>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
 

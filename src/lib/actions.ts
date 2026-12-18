@@ -263,3 +263,13 @@ export async function buyShield(roomId: string, targetMemberId: string | null) {
   });
   if (error) throw error;
 }
+
+/** Love a song, or take it back. Returns true if it is now loved. */
+export async function toggleLove(roomId: string, queueItemId: string) {
+  const { data, error } = await supabase.rpc("toggle_love", {
+    p_room_id: roomId,
+    p_queue_item_id: queueItemId,
+  });
+  if (error) throw error;
+  return data === true;
+}

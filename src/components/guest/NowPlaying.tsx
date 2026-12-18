@@ -2,16 +2,17 @@
 
 import { useState } from "react";
 import { useRoomContext } from "@/lib/room-context";
-import { castVote } from "@/lib/actions";
+import { castVote, toggleLove } from "@/lib/actions";
 import { voteCounts } from "@/lib/derive";
 import { mmss, roomSize, threshold, thumb, thumbHi, type SkipRule } from "@/lib/format";
 import { VoteMeter } from "@/components/VoteMeter";
 import { Logo } from "@/components/Logo";
 import { LyricsTicker } from "@/components/guest/LyricsTicker";
+import { LoveFloats } from "@/components/LoveFloats";
 import { TitleIcon } from "@/components/TitleIcon";
 
 export function NowPlaying() {
-  const { room, members, votes, myMember, nowPlaying, elapsedS, isPaused } = useRoomContext();
+  const { room, members, votes, myMember, nowPlaying, loves, elapsedS, isPaused } = useRoomContext();
   const [copied, setCopied] = useState(false);
 
   if (!room) return null;
@@ -45,6 +46,9 @@ export function NowPlaying() {
   const started = !!nowPlaying.audio_started_at;
   const myVote = votes.find((v) => v.member_id === myMember?.id)?.value;
   const progressPct = Math.min(100, (elapsedS / nowPlaying.duration_s) * 100);
+  const songLoves = loves.filter((l) => l.queue_item_id === nowPlaying.id);
+  const loveCount = songLoves.length;
+  const loved = !!myMember && songLoves.some((l) => l.member_id === myMember.id);
   const canVote = !locked && started && !!myMember;
 
   const vote = (value: "nein" | "ahoy") => {
@@ -109,9 +113,34 @@ export function NowPlaying() {
             }}
           />
 
+          <LoveFloats />
+
           {/* Top right, where the artwork is emptiest: the two things you
               might want to do with a song that is not voting on it. */}
           <div className="np-tools">
+            <button
+              className={loved ? "np-tool np-tool-love is-loved" : "np-tool np-tool-love"}
+              onClick={() => {
+                toggleLove(room.id, nowPlaying.id).catch(console.error);
+              }}
+              aria-pressed={loved}
+              aria-label={loved ? "Take your love back" : "Love this song"}
+              title={loved ? "Take it back" : "Love this one"}
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill={loved ? "currentColor" : "none"}
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 20.4s-7.6-4.7-7.6-9.6a4.4 4.4 0 0 1 7.6-3 4.4 4.4 0 0 1 7.6 3c0 4.9-7.6 9.6-7.6 9.6z" />
+              </svg>
+              {loveCount > 0 && <span className="np-tool-count">{loveCount}</span>}
+            </button>
             <button
               className="np-tool"
               onClick={() => {

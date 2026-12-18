@@ -29,6 +29,7 @@ import { TitleIcon } from "@/components/TitleIcon";
 import { VoteFlights } from "@/components/host/VoteFlights";
 import { usePowerupNews } from "@/lib/use-powerup-news";
 import { Karaoke } from "@/components/host/Karaoke";
+import { LoveFloats } from "@/components/LoveFloats";
 
 /** Whether this host wants the words on the video. */
 const KARAOKE_KEY = "arko:karaoke";
@@ -333,6 +334,7 @@ export function HostConsole() {
               buttons below are the only way to drive this room, because they
               also tell every guest's clock what happened. */}
           <div className="stage-shield" aria-hidden="true" />
+          <LoveFloats />
           {/* On the stage rather than beside it, so the room sees it on the
               big screen too. */}
           {powerupNews && (

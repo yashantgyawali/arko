@@ -172,6 +172,24 @@ export type Database = {
         Update: Partial<Database["public"]["Tables"]["search_cache"]["Insert"]>
         Relationships: []
       }
+      loves: {
+        Row: {
+          created_at: string
+          id: string
+          member_id: string
+          queue_item_id: string
+          room_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          member_id: string
+          queue_item_id: string
+          room_id: string
+        }
+        Update: Partial<Database["public"]["Tables"]["loves"]["Insert"]>
+        Relationships: []
+      }
       shields: {
         Row: {
           consumed_at: string | null
@@ -243,6 +261,10 @@ export type Database = {
       buy_shield: {
         Args: { p_room_id: string; p_target_member_id: string | null }
         Returns: undefined
+      }
+      toggle_love: {
+        Args: { p_queue_item_id: string; p_room_id: string }
+        Returns: boolean
       }
       cast_vote: {
         Args: { p_queue_item_id: string; p_room_id: string; p_value: string }

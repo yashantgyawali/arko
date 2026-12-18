@@ -20,6 +20,11 @@ export type MemberRow = Database["public"]["Tables"]["members"]["Row"];
 export type QueueItemRow = Database["public"]["Tables"]["queue_items"]["Row"];
 export type VoteRow = Database["public"]["Tables"]["votes"]["Row"];
 export type ShieldRow = Database["public"]["Tables"]["shields"]["Row"];
+export type LoveRow = Database["public"]["Tables"]["loves"]["Row"];
+
+/** One heart on its way up the screen. Keyed rather than identified: the
+ *  same person can set two going and they animate separately. */
+export type LoveFloat = { key: number; memberId: string };
 
 type RoomContextValue = {
   loading: boolean;
@@ -31,6 +36,8 @@ type RoomContextValue = {
   queue: QueueItemRow[];
   votes: VoteRow[];
   shields: ShieldRow[];
+  loves: LoveRow[];
+  loveFloats: LoveFloat[];
   myMember: MemberRow | null;
   nowPlaying: QueueItemRow | null;
   queued: QueueItemRow[];
@@ -68,6 +75,8 @@ export function RoomProvider({
   const [queue, setQueue] = useState<QueueItemRow[]>([]);
   const [votes, setVotes] = useState<VoteRow[]>([]);
   const [shields, setShields] = useState<ShieldRow[]>([]);
+  const [loves, setLoves] = useState<LoveRow[]>([]);
+  const [loveFloats, setLoveFloats] = useState<LoveFloat[]>([]);
   const [elapsedS, setElapsedS] = useState(0);
 
   // initial fetch + auth error surfacing
@@ -97,19 +106,22 @@ export function RoomProvider({
         return;
       }
       setRoom(data);
-      const [{ data: memberRows }, { data: queueRows }, { data: shieldRows }] = await Promise.all([
-        supabase.from("members").select("*").eq("room_id", data.id),
-        supabase
-          .from("queue_items")
-          .select("*")
-          .eq("room_id", data.id)
-          .order("position", { ascending: true }),
-        supabase.from("shields").select("*").eq("room_id", data.id),
-      ]);
+      const [{ data: memberRows }, { data: queueRows }, { data: shieldRows }, { data: loveRows }] =
+        await Promise.all([
+          supabase.from("members").select("*").eq("room_id", data.id),
+          supabase
+            .from("queue_items")
+            .select("*")
+            .eq("room_id", data.id)
+            .order("position", { ascending: true }),
+          supabase.from("shields").select("*").eq("room_id", data.id),
+          supabase.from("loves").select("*").eq("room_id", data.id),
+        ]);
       if (cancelled) return;
       setMembers(memberRows ?? []);
       setQueue(queueRows ?? []);
       setShields(shieldRows ?? []);
+      setLoves(loveRows ?? []);
       setLoading(false);
     }
     load();
@@ -136,7 +148,13 @@ export function RoomProvider({
     // Refetching fresh state every time the channel (re)connects — including
     // the very first connect — closes that gap.
     async function resync() {
-      const [{ data: roomRow }, { data: memberRows }, { data: queueRows }, { data: shieldRows }] =
+      const [
+        { data: roomRow },
+        { data: memberRows },
+        { data: queueRows },
+        { data: shieldRows },
+        { data: loveRows },
+      ] =
         await Promise.all([
           supabase.from("rooms").select("*").eq("id", id).maybeSingle(),
           supabase.from("members").select("*").eq("room_id", id),
@@ -146,12 +164,14 @@ export function RoomProvider({
             .eq("room_id", id)
             .order("position", { ascending: true }),
           supabase.from("shields").select("*").eq("room_id", id),
+          supabase.from("loves").select("*").eq("room_id", id),
         ]);
       if (cancelled) return;
       if (roomRow) setRoom(roomRow);
       setMembers(memberRows ?? []);
       setQueue(queueRows ?? []);
       setShields(shieldRows ?? []);
+      setLoves(loveRows ?? []);
     }
 
     const channel = supabase
@@ -207,6 +227,28 @@ export function RoomProvider({
             const exists = prev.some((x) => x.id === row.id);
             return exists ? prev.map((x) => (x.id === row.id ? row : x)) : [...prev, row];
           });
+        },
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "loves", filter: `room_id=eq.${id}` },
+        (payload) => {
+          setLoves((prev) => {
+            if (payload.eventType === "DELETE") {
+              return prev.filter((x) => x.id !== (payload.old as LoveRow).id);
+            }
+            const row = payload.new as LoveRow;
+            return prev.some((x) => x.id === row.id) ? prev : [...prev, row];
+          });
+          // A new love is a cheer as well as a list entry, so everyone in the
+          // room watches one go up. Taking one back is nobody's business.
+          if (payload.eventType !== "INSERT") return;
+          const row = payload.new as LoveRow;
+          const key = Date.now() + Math.random();
+          setLoveFloats((prev) => [...prev, { key, memberId: row.member_id }]);
+          window.setTimeout(() => {
+            setLoveFloats((prev) => prev.filter((f) => f.key !== key));
+          }, 2600);
         },
       )
       .subscribe((status) => {
@@ -358,6 +400,8 @@ export function RoomProvider({
     queue,
     votes,
     shields,
+    loves,
+    loveFloats,
     myMember,
     nowPlaying,
     queued,
