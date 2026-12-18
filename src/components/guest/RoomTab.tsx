@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRoomContext } from "@/lib/room-context";
 import { MIN_LOCK_MEMBERS, initial, roomSize, threshold, type SkipRule } from "@/lib/format";
 import { titleLeader, titlesForRoom } from "@/lib/titles";
-import { TitleIcon } from "@/components/TitleIcon";
+import { TitleIcon, inkFor } from "@/components/TitleIcon";
 import { YourSongs } from "@/components/guest/YourSongs";
 
 const CARD_BG = "var(--paper)";
@@ -148,21 +148,7 @@ export function RoomTab({ onShare, onLeave }: { onShare: () => void; onLeave: ()
                   background: CARD_BG,
                 }}
               >
-                <div
-                  style={{
-                    width: 38,
-                    height: 38,
-                    borderRadius: "var(--radius-sm)",
-                    border: "2px solid var(--ink)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    flex: "none",
-                    background: "var(--beige)",
-                  }}
-                >
-                  <TitleIcon name={t.icon} />
-                </div>
+                <TitleIcon name={t.icon} color={inkFor(t.id)} />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontWeight: 700, fontSize: 15 }}>{t.name}</div>
                   <div style={{ fontSize: 12, color: MUTED, textWrap: "pretty" }}>{t.desc}</div>
