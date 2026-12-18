@@ -140,7 +140,7 @@ export function YourSongs() {
         <span style={{ fontSize: 13, color: MUTED }}>{rows.length === 0 ? "" : `${rows.length} waiting`}</span>
       </div>
       <div style={{ marginTop: 3, fontSize: 13, color: MUTED }}>
-        Still to play. Drag to put them in the order you want, or take one back out.
+        Still to play. Drag them into the order you want, or take one out.
       </div>
 
       <div
@@ -191,7 +191,7 @@ export function YourSongs() {
                 onPointerCancel={endDrag}
                 onKeyDown={(e) => onKey(e, i)}
                 disabled={locked || rows.length < 2}
-                aria-label={`Reorder ${q.title} — drag it, or use the up and down arrow keys`}
+                aria-label={`Reorder ${q.title}, drag it or use the up and down arrow keys`}
                 title="Drag to reorder"
                 className="grip"
               >

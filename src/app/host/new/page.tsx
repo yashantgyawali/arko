@@ -34,7 +34,7 @@ export default function CreateRoomPage() {
       if (!userId) {
         setError(
           authError ??
-            "Couldn't connect to the server. If this is a fresh deploy, its Supabase environment variables may be missing.",
+            "Couldn't reach the server. If you just put this online, its Supabase keys may be missing.",
         );
         setBusy(false);
         return;
@@ -126,9 +126,9 @@ export default function CreateRoomPage() {
                 Keep playing when the queue runs out
               </label>
               <div style={{ marginTop: 8, fontSize: 13, color: "var(--brown)", textWrap: "pretty" }}>
-                Puts on something the room has loved before. Anything anyone queues still
-                goes first — this only fills silence. Off means the music stops when the
-                queue is empty.
+                Puts on a song the room has loved before. Anything anyone adds still goes
+                first. This only fills the quiet. Turn it off and the music stops when the
+                queue runs out.
               </div>
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 20, flexWrap: "wrap" }}>
@@ -164,12 +164,12 @@ export default function CreateRoomPage() {
             <div style={{ display: "flex", gap: 11, alignItems: "flex-start" }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/icons/player.svg" alt="" style={{ width: 24, height: 24, flex: "none" }} />
-              <div style={{ fontSize: 14 }}>Everyone votes. Only you control playback.</div>
+              <div style={{ fontSize: 14 }}>Everyone votes. You control the music.</div>
             </div>
             <div style={{ display: "flex", gap: 11, alignItems: "flex-start" }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/icons/youtube.svg" alt="" style={{ width: 24, height: 24, flex: "none" }} />
-              <div style={{ fontSize: 14 }}>Songs stream from YouTube, so nothing is stored.</div>
+              <div style={{ fontSize: 14 }}>Songs play from YouTube. Nothing is saved here.</div>
             </div>
           </div>
         </div>

@@ -78,7 +78,7 @@ export function HandoverClaim({ token }: { token: string }) {
         Take over as host
       </div>
       <div style={{ maxWidth: 340, fontSize: 15, color: "var(--brown)", textWrap: "pretty" }}>
-        The queue keeps playing from where it is — but the music moves to this
+        The queue keeps playing from where it is. The music moves to this
         device, so keep this tab open. Whoever is hosting now will be sent home.
       </div>
 

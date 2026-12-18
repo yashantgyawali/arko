@@ -8,10 +8,10 @@ import { formatAvatar, randomAvatar, type Avatar as AvatarParts } from "@/lib/av
  * Your face, sitting in the name field.
  *
  * It lives inside the box you are already typing in, so picking one is not a
- * step: it is there while you type your name, and tapping it deals another.
- * Nobody standing in a doorway with the music already on wants to work
- * through four menus, and a face you were handed is funnier than one you
- * designed.
+ * step: it is there while you type your name, and either the face or the
+ * button at the far end deals another. Nobody standing in a doorway with the
+ * music already on wants to work through four menus, and a face you were
+ * handed is funnier than one you designed.
  */
 export function AvatarStamp({
   value,
@@ -44,21 +44,27 @@ export function AvatarStamp({
   }
 
   return (
-    <button type="button" onClick={roll} aria-label="Give me a different face" className="stamp">
-      <span key={hop} className="blob-hop" style={{ display: "block" }}>
-        <Avatar avatar={key} name={name || "your face"} size={40} />
-      </span>
-      {/* Shuffle, on the corner of the blob: tap it for another one. */}
-      <span className="stamp-next" aria-hidden="true">
+    <>
+      {/* The face, tappable, at the left end. */}
+      <button type="button" onClick={roll} aria-label="Give me a different face" className="stamp">
+        <span key={hop} className="blob-hop" style={{ display: "block" }}>
+          <Avatar avatar={key} name={name || "your face"} size={42} />
+        </span>
+      </button>
+
+      {/* The same thing again at the right end, where it has room to be a
+          button rather than a sticker stuck on the corner of the box. */}
+      <button type="button" onClick={roll} aria-label="Give me a different face" className="reshuffle">
         <svg
-          width="13"
-          height="13"
+          width="17"
+          height="17"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          strokeWidth="2.6"
+          strokeWidth="2.4"
           strokeLinecap="round"
           strokeLinejoin="round"
+          aria-hidden="true"
           focusable="false"
         >
           <path d="M3 6h4l10 12h4" />
@@ -66,7 +72,7 @@ export function AvatarStamp({
           <path d="M18 2.5 21.5 6 18 9.5" />
           <path d="M18 14.5 21.5 18 18 21.5" />
         </svg>
-      </span>
-    </button>
+      </button>
+    </>
   );
 }

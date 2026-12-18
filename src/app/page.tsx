@@ -34,7 +34,7 @@ const STEPS = [
     icon: "smartphone",
     ink: "#3d6fa8",
     title: "Everyone joins",
-    body: "They open the link on their phone and type the code. No app to install. No sign up. No account.",
+    body: "They open the link on their phone and type the code. There is no app to install and no account to make.",
   },
   {
     icon: "vote",
@@ -55,13 +55,13 @@ const PERKS = [
     icon: "party-popper",
     ink: "#8a4f9e",
     title: "Silly awards at the end",
-    body: "Crowd pleaser. Room villain. Slowpoke. There are forty-seven of them and every room plays for a different five.",
+    body: "Crowd pleaser. Room villain. Slowpoke. There are forty-seven in all, and every room plays for a different five.",
   },
   {
     icon: "recycle",
     ink: "#0f8a8a",
     title: "Nobody hogs the aux",
-    body: "arko goes round the room song by song, so the person with twenty songs waits their turn like everyone else.",
+    body: "arko goes round the room song by song. The person with twenty songs waits their turn like everyone else.",
   },
 ];
 

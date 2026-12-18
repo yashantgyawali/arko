@@ -76,7 +76,7 @@ export function RoomProvider({
       if (error) setAuthError(error.message);
       if (!data.session && !error) {
         setAuthError(
-          "Couldn't start a session. Anonymous sign-in may be disabled for this project.",
+          "Couldn't start a session. Anonymous sign-in may be turned off for this project.",
         );
       }
     });

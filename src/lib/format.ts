@@ -88,7 +88,7 @@ export function ruleLabel(rule: SkipRule): string {
 export function ruleHelp(rule: SkipRule): string {
   if (rule === "anyone") return "Any single Nein skips the song.";
   if (rule === "two_thirds") return "Two thirds of the room has to say Nein.";
-  return "A majority of the room has to say Nein.";
+  return "More than half the room has to say Nein.";
 }
 
 /**

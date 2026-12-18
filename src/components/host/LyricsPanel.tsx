@@ -47,7 +47,7 @@ export function LyricsPanel() {
       {status === "plain" && (
         <>
           <div style={{ marginTop: 4, fontSize: 12, fontWeight: 700, color: "var(--brown)" }}>
-            Nobody has timed these yet — here they are anyway.
+            Nobody has timed these yet. Here they are anyway.
           </div>
           <div
             style={{

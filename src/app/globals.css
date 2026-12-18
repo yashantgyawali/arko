@@ -239,7 +239,8 @@ button:focus-visible {
 /* The arrows either side of the avatar picker. Big enough to hit with a
    thumb without looking, which is how they get used. */
 /* ---------- the avatar picker ---------- */
-/* The name field, with a face living inside it. */
+/* The name field: a face at one end, a shuffle at the other, your name in
+   the middle of the two. */
 .name-field {
   position: relative;
   display: flex;
@@ -255,12 +256,12 @@ button:focus-visible {
 .name-field input {
   flex: 1;
   min-width: 0;
-  /* Clear of the face on the left, and the same gap again on the right, so
-     what you type lands in the middle of the box and not next to it. */
-  padding: 0 44px;
-  text-align: center;
+  /* Clear of both ends, so what you type lands in the middle of the box and
+     never runs under either control. */
+  padding: 0 46px;
   font-family: var(--font-body);
   font-size: 18px;
+  text-align: center;
   color: var(--ink);
   background: none;
   border: 0;
@@ -269,8 +270,7 @@ button:focus-visible {
 
 .stamp {
   position: absolute;
-  left: 15px;
-  display: block;
+  left: 13px;
   padding: 0;
   background: none;
   border: 0;
@@ -279,42 +279,26 @@ button:focus-visible {
 .stamp:hover {
   transform: rotate(-6deg);
 }
-/* A shuffle badge on the corner, so the face reads as something you can tap. */
-.stamp-next {
+
+.reshuffle {
   position: absolute;
-  left: -7px;
-  bottom: -5px;
+  right: 11px;
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
+  width: 34px;
+  height: 34px;
   color: var(--ink);
-  background: var(--yellow);
+  background: var(--beige);
   border: 2px solid var(--ink);
   border-radius: 50%;
-}
-
-.shuffle {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 9px 14px;
-  font-family: var(--font-hand);
-  font-size: 19px;
-  line-height: 1;
-  color: var(--ink);
-  background: var(--paper);
-  border: 2px solid var(--ink);
-  border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-red);
   cursor: pointer;
+  transition: background 0.12s ease, transform 0.12s ease;
 }
-.shuffle:hover {
+.reshuffle:hover {
   background: var(--yellow);
 }
-.shuffle:active {
-  transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0 0 var(--red);
+.reshuffle:active {
+  transform: scale(0.92);
 }
 
 /* A small hop every time the face changes, so a tap feels like it landed. */

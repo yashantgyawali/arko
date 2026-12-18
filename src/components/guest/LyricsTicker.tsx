@@ -75,7 +75,7 @@ export function LyricsTicker() {
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") setShowNudge((v) => !v);
         }}
-        aria-label="Lyrics — tap to adjust timing"
+        aria-label="Lyrics. Tap to fix the timing"
         style={{
           height: 74,
           display: "flex",

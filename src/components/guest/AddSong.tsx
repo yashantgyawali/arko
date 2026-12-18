@@ -307,10 +307,10 @@ export function AddSong({ onAdded }: { onAdded: (track: Track) => void }) {
               {searching
                 ? "No results. Try a different search."
                 : tab === "playlist"
-                  ? "Nothing saved yet — songs you add will show up here next time."
+                  ? "Nothing saved yet. Songs you add show up here next time."
                   : tab === "history"
                     ? "Nothing's been played yet. Give it a night."
-                    : "Couldn't reach today's picks. Search for something instead."}
+                    : "Couldn't load today's picks. Search for something instead."}
             </div>
           )}
         </div>

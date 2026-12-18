@@ -148,7 +148,7 @@ export function NowPlaying() {
                   onClick={() => vote("nein")}
                   disabled={!canVote}
                   aria-pressed={myVote === "nein"}
-                  aria-label="Nein — skip this song"
+                  aria-label="Nein, skip this song"
                   className="tap"
                   style={{
                     flex: 1,
@@ -170,7 +170,7 @@ export function NowPlaying() {
                   onClick={() => vote("ahoy")}
                   disabled={!canVote}
                   aria-pressed={myVote === "ahoy"}
-                  aria-label="Ahoy — keep this song"
+                  aria-label="Ahoy, keep this song"
                   className="tap"
                   style={{
                     flex: 1,

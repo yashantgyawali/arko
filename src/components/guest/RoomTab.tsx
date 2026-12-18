@@ -87,7 +87,7 @@ export function RoomTab({ onShare, onLeave }: { onShare: () => void; onLeave: ()
         <YourSongs />
 
         <div style={{ marginTop: 28, fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 22 }}>Best taste</div>
-        <div style={{ marginTop: 3, fontSize: 13, color: MUTED }}>Points for every song of yours the room keeps.</div>
+        <div style={{ marginTop: 3, fontSize: 13, color: MUTED }}>You get points for every song the room keeps.</div>
         <div style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: 8 }}>
           {ranked.length === 0 && (
             <div style={{ fontSize: 14, color: MUTED, padding: "4px 2px" }}>Nobody&apos;s queued anything yet.</div>
@@ -170,22 +170,22 @@ export function RoomTab({ onShare, onLeave }: { onShare: () => void; onLeave: ()
                   ? "One Nein skips the song. Brutal room."
                   : rule === "two_thirds"
                     ? `${th} of ${total} Neins skips the song.`
-                    : `A majority of Neins skips the song. That is ${th} of ${total} right now.`}
+                    : `More than half have to say Nein. That is ${th} of ${total} right now.`}
               </div>
             </div>
             <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
               <div style={{ width: 22, height: 22, borderRadius: 999, background: "var(--red)", flex: "none" }} />
               <div style={{ fontSize: 14 }}>
                 {!room.ahoy_lock
-                  ? "Ahoy is a vote of confidence. It cannot lock a song in."
+                  ? "Ahoy is a vote for the song. It cannot lock one in."
                   : total < MIN_LOCK_MEMBERS
-                    ? `Ahoy is a vote of confidence. It takes ${MIN_LOCK_MEMBERS} in the room before it can lock a song in.`
+                    ? `Ahoy is a vote for the song. It takes ${MIN_LOCK_MEMBERS} people in the room to lock one in.`
                     : `${th} Ahoys locks the song in. No more skipping it.`}
               </div>
             </div>
             <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
               <div style={{ width: 22, height: 22, borderRadius: 999, background: "var(--yellow)", flex: "none" }} />
-              <div style={{ fontSize: 14 }}>Queue a song that survives and your taste score goes up.</div>
+              <div style={{ fontSize: 14 }}>Add a song the room keeps. Your score goes up.</div>
             </div>
           </div>
         </div>

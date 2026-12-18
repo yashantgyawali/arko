@@ -336,7 +336,7 @@ export function HostConsole() {
               fontWeight: 600,
             }}
           >
-            <span>{playbackError} Hit &ldquo;Skip now&rdquo; to move on — the room keeps it otherwise.</span>
+            <span>{playbackError} Hit &ldquo;Skip now&rdquo; to move on. The room keeps it otherwise.</span>
           </div>
         )}
 
@@ -773,8 +773,8 @@ function SettingsPanel({
           Ahoy can lock a song in
         </label>
         <div style={{ marginTop: 6, fontSize: 13, color: "var(--brown)" }}>
-          Only once {MIN_LOCK_MEMBERS} people have joined — below that an Ahoy majority is one or
-          two people deciding for everyone.
+          Only once {MIN_LOCK_MEMBERS} people have joined. Below that, an Ahoy vote is one or
+          two people deciding for the whole room.
         </div>
 
         <label style={{ marginTop: 18, display: "flex", alignItems: "center", gap: 10, fontSize: 14, fontWeight: 600, cursor: "pointer" }}>
@@ -782,9 +782,9 @@ function SettingsPanel({
           Keep playing when the queue runs out
         </label>
         <div style={{ marginTop: 6, fontSize: 13, color: "var(--brown)" }}>
-          Puts on something the room has loved before. Anything anyone queues still
-          goes first — this only fills silence. Off means the music stops when the
-          queue is empty.
+          Puts on a song the room has loved before. Anything anyone adds still goes
+          first. This only fills the quiet. Turn it off and the music stops when the
+          queue runs out.
         </div>
 
         {error && (
@@ -811,8 +811,8 @@ function SettingsPanel({
         <div style={{ marginTop: 24, paddingTop: 20, borderTop: "1px dashed var(--brown)" }}>
           <div style={{ fontWeight: 700, fontSize: 14 }}>Hand the room over</div>
           <div style={{ marginTop: 4, fontSize: 13, color: "var(--brown)", textWrap: "pretty" }}>
-            Leaving but the party isn&apos;t? Send this to whoever takes over —
-            the queue keeps playing from where it is. You&apos;ll be sent home.
+            Leaving but the party isn&apos;t? Send this to whoever takes over. The queue
+            keeps playing from where it is, and you&apos;ll be sent home.
           </div>
 
           {handoffUrl ? (
@@ -832,7 +832,7 @@ function SettingsPanel({
                 {handoffUrl}
               </div>
               <div style={{ marginTop: 6, fontSize: 12, color: "var(--red)", fontWeight: 700 }}>
-                Anyone who opens this takes the room. It works once, and expires in 30 minutes.
+                Anyone who opens this takes over the room. It works once. It runs out in 30 minutes.
               </div>
               <div style={{ marginTop: 10, display: "flex", gap: 10, flexWrap: "wrap" }}>
                 <button
@@ -929,9 +929,9 @@ function Centered({ children }: { children: React.ReactNode }) {
 // https://developers.google.com/youtube/iframe_api_reference#onError
 function youtubeErrorReason(code: number): string {
   if (code === STALLED)
-    return "That video wouldn't start playing — an ad blocker or blocked third-party cookies on this browser is the usual cause.";
-  if (code === 101 || code === 150) return "That video's owner disabled it from playing in embedded players.";
+    return "That video would not start. An ad blocker, or cookies this browser is blocking, is the usual cause.";
+  if (code === 101 || code === 150) return "The owner of that video does not allow it to play outside YouTube.";
   if (code === 100) return "That video is private or was removed.";
   if (code === 2) return "That video ID isn't valid.";
-  return "That video hit a playback error on YouTube's end.";
+  return "That video hit an error on YouTube's end.";
 }

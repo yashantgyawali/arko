@@ -17,7 +17,7 @@ function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise
     promise,
     new Promise<T>((_, reject) =>
       setTimeout(
-        () => reject(new Error(`${label} timed out after ${Math.round(ms / 1000)}s — the server didn't respond.`)),
+        () => reject(new Error(`${label} timed out after ${Math.round(ms / 1000)}s. The server didn't answer.`)),
         ms,
       ),
     ),
