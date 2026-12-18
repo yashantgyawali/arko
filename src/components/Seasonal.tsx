@@ -75,6 +75,7 @@ export function Seasonal() {
           />
         ))}
       </div>
+      <div className="drift" aria-hidden="true" />
     </>
   );
 }

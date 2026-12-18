@@ -593,10 +593,62 @@ input[type="checkbox"] {
   }
 }
 
+/* What the snow leaves behind.
+   Piles up along the bottom edge over a couple of minutes, sits there a
+   while, then quietly goes. The whole cycle is one transform on one element:
+   the drift is drawn at its deepest and slid out of sight, so settling and
+   melting cost the compositor a nudge rather than the page a relayout.
+   Behind the tab bar and the host's top bar on purpose — snow is allowed to
+   cover the floor, not the way out of the room. */
+.drift {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 34px;
+  z-index: 19;
+  pointer-events: none;
+  background:
+    radial-gradient(22px 15px at 31px 100%, #fff 0 99.5%, transparent 100%),
+    radial-gradient(30px 11px at 83px 100%, #fff 0 99.5%, transparent 100%),
+    linear-gradient(#fff 0 0);
+  /* Three repeats, no two the same width, so the humps never line up into a
+     pattern you can count. */
+  background-size:
+    103px 15px,
+    149px 11px,
+    100% 15px;
+  background-position:
+    0 calc(100% - 14px),
+    0 calc(100% - 14px),
+    0 100%;
+  background-repeat: repeat-x;
+  transform: translateY(34px);
+  animation: nSettle 180s ease-in-out infinite;
+}
+@keyframes nSettle {
+  /* nothing on the ground yet */
+  0% {
+    transform: translateY(34px);
+  }
+  /* piled as deep as it gets */
+  48% {
+    transform: translateY(6px);
+  }
+  /* starting to go, slowly enough that nobody watches it happen */
+  62% {
+    transform: translateY(9px);
+  }
+  100% {
+    transform: translateY(34px);
+  }
+}
+
 /* Decoration is the first thing that should go when someone has asked for
    less movement. The lights stay lit, they just stop breathing. */
 @media (prefers-reduced-motion: reduce) {
-  .snow {
+  .snow,
+  .drift {
     display: none;
   }
   .lights::after {
