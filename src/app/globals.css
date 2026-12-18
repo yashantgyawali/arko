@@ -524,6 +524,14 @@ input[type="checkbox"] {
   flex-direction: column;
   position: relative;
   overflow: hidden;
+  /* A phone app, wherever it is opened. Nothing on these screens reads
+     better at monitor width: the room code becomes a metre-wide band and
+     every award title sits a foot from its winner. The tab bar is sticky
+     inside this column rather than fixed to the window, so capping here
+     centres that with everything else. */
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
 }
 
 /* Scroll panes inside the shell shouldn't rubber-band the whole page. */
@@ -531,6 +539,10 @@ input[type="checkbox"] {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  /* The garland hangs past the padding on both sides on purpose. Without
+     this that bleed is width to scroll through, and a pane nudged sideways
+     takes the first characters of every line off the left edge. */
+  overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
 }
