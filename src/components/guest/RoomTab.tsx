@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useRoomContext } from "@/lib/room-context";
+import { useRoomContext, type MemberRow } from "@/lib/room-context";
 import { MIN_LOCK_MEMBERS, roomSize, threshold, type SkipRule } from "@/lib/format";
 import { titleLeader, titlesForRoom } from "@/lib/titles";
 import { TitleIcon, inkFor } from "@/components/TitleIcon";
@@ -9,6 +9,7 @@ import { Avatar } from "@/components/Avatar";
 import { Tally } from "@/components/Tally";
 import { useFlip } from "@/lib/use-flip";
 import { YourSongs } from "@/components/guest/YourSongs";
+import { PowerupShop } from "@/components/guest/PowerupShop";
 
 const CARD_BG = "var(--paper)";
 const CARD_BORDER = "var(--brown)";
@@ -16,9 +17,15 @@ const MUTED = "var(--brown)";
 
 export function RoomTab({ onShare, onLeave }: { onShare: () => void; onLeave: () => void }) {
   const { room, members, myMember, queue } = useRoomContext();
+  const [shopping, setShopping] = useState(false);
   // The host never votes or gets scored — showing up in this leaderboard
   // would read as the host competing in their own room.
-  const ranked = members.filter((m) => !m.is_host).sort((a, b) => b.points - a.points);
+  //
+  // Ranked on everything earned tonight, spent or not. Ranking on the
+  // balance would mean buying a powerup dropped you down the board, which
+  // would turn the shop into a trap and teach people not to open it.
+  const earned = (m: MemberRow) => m.points + m.points_spent;
+  const ranked = members.filter((m) => !m.is_host).sort((a, b) => earned(b) - earned(a));
   // Overtaking somebody should look like overtaking somebody. Without this
   // the two rows swap between frames and nobody sees it happen.
   const rowRef = useFlip(ranked.map((m) => m.id));
@@ -91,6 +98,44 @@ export function RoomTab({ onShare, onLeave }: { onShare: () => void; onLeave: ()
 
         <YourSongs />
 
+        {/* The host earns nothing and queues nothing, so there is no wallet
+            to open. */}
+        {myMember && !myMember.is_host && (
+          <button
+            onClick={() => setShopping(true)}
+            className="tap"
+            style={{
+              marginTop: 24,
+              display: "flex",
+              alignItems: "center",
+              gap: 12,
+              width: "100%",
+              textAlign: "left",
+              padding: "12px 14px",
+              borderRadius: "var(--radius-md)",
+              border: "2px solid var(--ink)",
+              background: "var(--beige)",
+              color: "var(--ink)",
+              boxShadow: "5px 5px 0 0 var(--red)",
+              cursor: "pointer",
+            }}
+          >
+            <TitleIcon name="treasure-map" color="var(--red)" size={34} />
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <span style={{ display: "block", fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 19 }}>
+                Your points
+              </span>
+              <span style={{ display: "block", fontSize: 12, color: MUTED }}>
+                Tap to spend them on a powerup
+              </span>
+            </span>
+            <Tally
+              value={myMember.points}
+              style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 26, flex: "none" }}
+            />
+          </button>
+        )}
+
         <div style={{ marginTop: 28, fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 22 }}>Best taste</div>
         <div style={{ marginTop: 3, fontSize: 13, color: MUTED }}>You get points for every song the room keeps.</div>
         <div style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: 8 }}>
@@ -131,7 +176,7 @@ export function RoomTab({ onShare, onLeave }: { onShare: () => void; onLeave: ()
                   </div>
                 </div>
                 <Tally
-                  value={m.points}
+                  value={earned(m)}
                   style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 19, flex: "none" }}
                 />
               </div>
@@ -232,6 +277,7 @@ export function RoomTab({ onShare, onLeave }: { onShare: () => void; onLeave: ()
         </>
         )}
       </div>
+      {shopping && <PowerupShop onClose={() => setShopping(false)} />}
     </div>
   );
 }

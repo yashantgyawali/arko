@@ -19,6 +19,7 @@ export type RoomRow = Database["public"]["Tables"]["rooms"]["Row"];
 export type MemberRow = Database["public"]["Tables"]["members"]["Row"];
 export type QueueItemRow = Database["public"]["Tables"]["queue_items"]["Row"];
 export type VoteRow = Database["public"]["Tables"]["votes"]["Row"];
+export type ShieldRow = Database["public"]["Tables"]["shields"]["Row"];
 
 type RoomContextValue = {
   loading: boolean;
@@ -29,6 +30,7 @@ type RoomContextValue = {
   members: MemberRow[];
   queue: QueueItemRow[];
   votes: VoteRow[];
+  shields: ShieldRow[];
   myMember: MemberRow | null;
   nowPlaying: QueueItemRow | null;
   queued: QueueItemRow[];
@@ -65,6 +67,7 @@ export function RoomProvider({
   const [members, setMembers] = useState<MemberRow[]>([]);
   const [queue, setQueue] = useState<QueueItemRow[]>([]);
   const [votes, setVotes] = useState<VoteRow[]>([]);
+  const [shields, setShields] = useState<ShieldRow[]>([]);
   const [elapsedS, setElapsedS] = useState(0);
 
   // initial fetch + auth error surfacing
@@ -94,17 +97,19 @@ export function RoomProvider({
         return;
       }
       setRoom(data);
-      const [{ data: memberRows }, { data: queueRows }] = await Promise.all([
+      const [{ data: memberRows }, { data: queueRows }, { data: shieldRows }] = await Promise.all([
         supabase.from("members").select("*").eq("room_id", data.id),
         supabase
           .from("queue_items")
           .select("*")
           .eq("room_id", data.id)
           .order("position", { ascending: true }),
+        supabase.from("shields").select("*").eq("room_id", data.id),
       ]);
       if (cancelled) return;
       setMembers(memberRows ?? []);
       setQueue(queueRows ?? []);
+      setShields(shieldRows ?? []);
       setLoading(false);
     }
     load();
@@ -131,19 +136,22 @@ export function RoomProvider({
     // Refetching fresh state every time the channel (re)connects — including
     // the very first connect — closes that gap.
     async function resync() {
-      const [{ data: roomRow }, { data: memberRows }, { data: queueRows }] = await Promise.all([
-        supabase.from("rooms").select("*").eq("id", id).maybeSingle(),
-        supabase.from("members").select("*").eq("room_id", id),
-        supabase
-          .from("queue_items")
-          .select("*")
-          .eq("room_id", id)
-          .order("position", { ascending: true }),
-      ]);
+      const [{ data: roomRow }, { data: memberRows }, { data: queueRows }, { data: shieldRows }] =
+        await Promise.all([
+          supabase.from("rooms").select("*").eq("id", id).maybeSingle(),
+          supabase.from("members").select("*").eq("room_id", id),
+          supabase
+            .from("queue_items")
+            .select("*")
+            .eq("room_id", id)
+            .order("position", { ascending: true }),
+          supabase.from("shields").select("*").eq("room_id", id),
+        ]);
       if (cancelled) return;
       if (roomRow) setRoom(roomRow);
       setMembers(memberRows ?? []);
       setQueue(queueRows ?? []);
+      setShields(shieldRows ?? []);
     }
 
     const channel = supabase
@@ -184,6 +192,20 @@ export function RoomProvider({
               ? prev.map((q) => (q.id === row.id ? row : q))
               : [...prev, row];
             return next.sort((a, b) => a.position - b.position || a.created_at.localeCompare(b.created_at));
+          });
+        },
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "shields", filter: `room_id=eq.${id}` },
+        (payload) => {
+          setShields((prev) => {
+            if (payload.eventType === "DELETE") {
+              return prev.filter((x) => x.id !== (payload.old as ShieldRow).id);
+            }
+            const row = payload.new as ShieldRow;
+            const exists = prev.some((x) => x.id === row.id);
+            return exists ? prev.map((x) => (x.id === row.id ? row : x)) : [...prev, row];
           });
         },
       )
@@ -335,6 +357,7 @@ export function RoomProvider({
     members,
     queue,
     votes,
+    shields,
     myMember,
     nowPlaying,
     queued,

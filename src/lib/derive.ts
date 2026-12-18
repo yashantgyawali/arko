@@ -1,17 +1,28 @@
 import type { QueueItemRow, VoteRow } from "@/lib/room-context";
 
+/**
+ * A shielded Nein is still on the row, so the person who cast it can see
+ * that it landed and was stopped. It just does not count towards anything,
+ * here or in the skip threshold.
+ */
 export function voteCounts(votes: VoteRow[]) {
   let nein = 0;
   let ahoy = 0;
+  let blocked = 0;
   for (const v of votes) {
-    if (v.value === "nein") nein++;
-    else if (v.value === "ahoy") ahoy++;
+    if (v.value === "nein") {
+      if (v.blocked) blocked++;
+      else nein++;
+    } else if (v.value === "ahoy") ahoy++;
   }
-  return { nein, ahoy };
+  return { nein, ahoy, blocked };
 }
 
 /**
  * The order the queue will actually play in, mirroring advance_room_queue.
+ *
+ * Anything somebody has paid to move goes first, highest boost at the front,
+ * because that is what they bought: a place ahead of the rotation.
  *
  * The server picks one song at a time — whoever has waited longest since
  * their own last song, first-come-first-served among their songs — so a plain
@@ -46,12 +57,16 @@ export function upNextOrder(queue: QueueItemRow[]): QueueItemRow[] {
   const order: QueueItemRow[] = [];
   while (remaining.length > 0) {
     let pick = 0;
+    let bestBoost = -Infinity;
     let longestWait = Infinity;
     for (let i = 0; i < remaining.length; i++) {
+      const boost = remaining[i].boost;
       const waited = lastPlayed.get(queuerOf(remaining[i])) ?? -Infinity;
-      // strict <, and `remaining` is position-sorted, so ties go to whoever
-      // queued first — the same tie-break the server uses
-      if (waited < longestWait) {
+      // Boost outranks the rotation. Below that, strict < on the wait, and
+      // `remaining` is position-sorted, so ties go to whoever queued first:
+      // the same tie-break the server uses.
+      if (boost > bestBoost || (boost === bestBoost && waited < longestWait)) {
+        bestBoost = boost;
         longestWait = waited;
         pick = i;
       }

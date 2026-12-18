@@ -237,3 +237,29 @@ export async function songHistory(limit = 200): Promise<HistorySong[]> {
     timesSkipped: r.times_skipped,
   }));
 }
+
+// Powerups. Prices live on the server so a tampered client cannot buy
+// cheaply; these are here only so the cards can show what things cost.
+export const BUMP_UP_COST = 30;
+export const BUMP_TOP_COST = 90;
+export const SHIELD_ONE_COST = 60;
+export const SHIELD_ANY_COST = 150;
+
+export async function buyBump(roomId: string, queueItemId: string, toTop: boolean) {
+  const { error } = await supabase.rpc("buy_bump", {
+    p_room_id: roomId,
+    p_queue_item_id: queueItemId,
+    p_to_top: toTop,
+  });
+  if (error) throw error;
+}
+
+// A null target shields you from the next Nein from anyone, which is the
+// expensive one.
+export async function buyShield(roomId: string, targetMemberId: string | null) {
+  const { error } = await supabase.rpc("buy_shield", {
+    p_room_id: roomId,
+    p_target_member_id: targetMemberId,
+  });
+  if (error) throw error;
+}

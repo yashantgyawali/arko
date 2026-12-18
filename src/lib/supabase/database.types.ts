@@ -49,6 +49,7 @@ export type Database = {
           joined_at: string
           neins_cast: number
           points: number
+          points_spent: number
           room_id: string
           songs_added: number
           songs_kept: number
@@ -63,6 +64,7 @@ export type Database = {
           joined_at?: string
           neins_cast?: number
           points?: number
+          points_spent?: number
           room_id: string
           songs_added?: number
           songs_kept?: number
@@ -77,6 +79,7 @@ export type Database = {
           added_by: string | null
           artist: string
           audio_started_at: string | null
+          boost: number
           created_at: string
           paused_at: string | null
           paused_ms: number
@@ -94,6 +97,7 @@ export type Database = {
           added_by?: string | null
           artist: string
           audio_started_at?: string | null
+          boost?: number
           created_at?: string
           paused_at?: string | null
           paused_ms?: number
@@ -117,6 +121,8 @@ export type Database = {
           created_at: string
           host_id: string
           id: string
+          last_powerup: string | null
+          last_powerup_at: string | null
           last_verdict: string | null
           last_verdict_at: string | null
           name: string
@@ -135,6 +141,8 @@ export type Database = {
           created_at?: string
           host_id: string
           id?: string
+          last_powerup?: string | null
+          last_powerup_at?: string | null
           last_verdict?: string | null
           last_verdict_at?: string | null
           name: string
@@ -164,8 +172,31 @@ export type Database = {
         Update: Partial<Database["public"]["Tables"]["search_cache"]["Insert"]>
         Relationships: []
       }
+      shields: {
+        Row: {
+          consumed_at: string | null
+          consumed_from: string | null
+          created_at: string
+          id: string
+          member_id: string
+          room_id: string
+          target_member_id: string | null
+        }
+        Insert: {
+          consumed_at?: string | null
+          consumed_from?: string | null
+          created_at?: string
+          id?: string
+          member_id: string
+          room_id: string
+          target_member_id?: string | null
+        }
+        Update: Partial<Database["public"]["Tables"]["shields"]["Insert"]>
+        Relationships: []
+      }
       votes: {
         Row: {
+          blocked: boolean
           created_at: string
           member_id: string
           queue_item_id: string
@@ -173,6 +204,7 @@ export type Database = {
           value: string
         }
         Insert: {
+          blocked?: boolean
           created_at?: string
           member_id: string
           queue_item_id: string
@@ -203,6 +235,14 @@ export type Database = {
       claim_host: {
         Args: { p_token: string }
         Returns: Database["public"]["Tables"]["rooms"]["Row"]
+      }
+      buy_bump: {
+        Args: { p_queue_item_id: string; p_room_id: string; p_to_top: boolean }
+        Returns: undefined
+      }
+      buy_shield: {
+        Args: { p_room_id: string; p_target_member_id: string | null }
+        Returns: undefined
       }
       cast_vote: {
         Args: { p_queue_item_id: string; p_room_id: string; p_value: string }

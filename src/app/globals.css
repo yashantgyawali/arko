@@ -1749,3 +1749,25 @@ body:has(.guest-shell) .lights {
     }
   }
 }
+
+/* Somebody spent points, or a shield went off. Sits on the video so the
+   room sees it in present mode, where the video is the whole screen. */
+.stage-news {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  max-width: 86%;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--yellow);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(14px, 1.5vw, 22px);
+  text-align: center;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+  animation: nRise 320ms cubic-bezier(0, 0.35, 0, 1.25) both;
+  pointer-events: none;
+}

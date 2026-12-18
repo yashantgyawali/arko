@@ -27,6 +27,7 @@ import { InviteQr } from "@/components/host/InviteQr";
 import { Avatar } from "@/components/Avatar";
 import { TitleIcon } from "@/components/TitleIcon";
 import { VoteFlights } from "@/components/host/VoteFlights";
+import { usePowerupNews } from "@/lib/use-powerup-news";
 
 export function HostConsole() {
   const { loading, notFound, authError, userId, room, members, votes, queue, nowPlaying, queued, elapsedS, isPaused } =
@@ -180,6 +181,7 @@ export function HostConsole() {
   // `votes` over to match it in an effect, which hasn't run yet this render.
   // Snapshotting here, during render, catches the tally the instant it
   // changes, while `votes` still belongs to the song that just got voted on.
+  const powerupNews = usePowerupNews(room);
   const verdictTallyRef = useRef<{ nein: number; ahoy: number; total: number } | null>(null);
   const lastVerdictAtRef = useRef<string | null>(null);
   const { nein: liveNein, ahoy: liveAhoy } = voteCounts(votes);
@@ -211,7 +213,9 @@ export function HostConsole() {
   const recentActivity = [...queue].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 6);
   // The host never votes or gets scored — showing up in this leaderboard
   // would read as the host competing in their own room.
-  const ranked = members.filter((m) => !m.is_host).sort((a, b) => b.points - a.points);
+  const ranked = members
+    .filter((m) => !m.is_host)
+    .sort((a, b) => b.points + b.points_spent - (a.points + a.points_spent));
 
   // The invite has to carry the code, or the guest still has to be told it.
   const copyInvite = () => {
@@ -223,7 +227,7 @@ export function HostConsole() {
   // get into the room, so that is what the stage shows. A host opening a
   // fresh room used to be met by four boxes reporting zero.
   const inviting = !nowPlaying;
-  const scored = ranked.some((m) => m.points > 0);
+  const scored = ranked.some((m) => m.points + m.points_spent > 0);
 
   return (
     <div className="console-shell">
@@ -311,6 +315,13 @@ export function HostConsole() {
               buttons below are the only way to drive this room, because they
               also tell every guest's clock what happened. */}
           <div className="stage-shield" aria-hidden="true" />
+          {/* On the stage rather than beside it, so the room sees it on the
+              big screen too. */}
+          {powerupNews && (
+            <div className="stage-news" role="status">
+              {powerupNews}
+            </div>
+          )}
           {nowPlaying && (
             <>
               {/* On a wide screen these sit on the hero itself, over a scrim
@@ -1015,7 +1026,7 @@ function RoomStats({
                           <span style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                             {m.display_name}
                           </span>
-                          <span style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 15, flex: "none" }}>{m.points}</span>
+                          <span style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 15, flex: "none" }}>{m.points + m.points_spent}</span>
                         </div>
                       ))}
                     </div>

@@ -13,6 +13,7 @@ import { RoomTab } from "@/components/guest/RoomTab";
 import { TabBar, type GuestScreen } from "@/components/guest/TabBar";
 import { VerdictOverlay } from "@/components/VerdictOverlay";
 import { Toast } from "@/components/Toast";
+import { usePowerupNews } from "@/lib/use-powerup-news";
 
 export function GuestApp() {
   const { loading, notFound, authError, room, nowPlaying, myMember } = useRoomContext();
@@ -20,6 +21,7 @@ export function GuestApp() {
   const [screen, setScreen] = useState<GuestScreen>("room");
   const [leaving, setLeaving] = useState(false);
   const [toast, setToast] = useState<{ text: string; thumbUrl?: string } | null>(null);
+  const powerupNews = usePowerupNews(room);
 
   // Once you've genuinely been a member, myMember going back to null means
   // the host removed you — not that you haven't loaded yet. Without this
@@ -128,7 +130,11 @@ export function GuestApp() {
 
       <TabBar screen={screen} onChange={setScreen} />
 
-      {toast && <Toast text={toast.text} thumbUrl={toast.thumbUrl} />}
+      {powerupNews ? (
+        <Toast text={powerupNews} />
+      ) : (
+        toast && <Toast text={toast.text} thumbUrl={toast.thumbUrl} />
+      )}
 
       {room.last_verdict && (
         <VerdictOverlay
