@@ -1342,3 +1342,77 @@ body:has(.guest-shell) .lights {
     opacity: 0.5;
   }
 }
+
+
+/* The runner who has made off with your headphones, on the screen you get
+   when the host removes you. Both pieces come from the awards sprite. */
+.swipe-scene {
+  position: relative;
+  width: 172px;
+  height: 104px;
+  margin: 0 auto 20px;
+}
+.swipe-runner {
+  position: absolute;
+  right: 4px;
+  bottom: 2px;
+  display: block;
+  animation: nSwipeRun 2.4s ease-in-out infinite;
+}
+/* A beat behind the hand that has them, which is what sells the grab. */
+.swipe-buds {
+  position: absolute;
+  left: 58px;
+  bottom: 40px;
+  display: block;
+  animation: nSwipeDrag 2.4s ease-in-out -0.18s infinite;
+}
+.swipe-line {
+  position: absolute;
+  height: 2.5px;
+  border-radius: 2px;
+  background: var(--brown);
+  opacity: 0;
+  animation: nSwipeLine 1.4s ease-out infinite;
+}
+@keyframes nSwipeRun {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(-3deg);
+  }
+  50% {
+    transform: translate(5px, -3px) rotate(-6deg);
+  }
+}
+@keyframes nSwipeDrag {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(-16deg);
+  }
+  50% {
+    transform: translate(8px, 5px) rotate(5deg);
+  }
+}
+@keyframes nSwipeLine {
+  0% {
+    transform: translateX(14px);
+    opacity: 0;
+  }
+  28% {
+    opacity: 0.34;
+  }
+  100% {
+    transform: translateX(-18px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .swipe-runner,
+  .swipe-buds,
+  .swipe-line {
+    animation: none;
+  }
+  .swipe-line {
+    opacity: 0.34;
+  }
+}

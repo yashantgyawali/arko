@@ -10,6 +10,7 @@ import type { Track } from "@/lib/catalog";
 import { NowPlaying } from "@/components/guest/NowPlaying";
 import { AddSong } from "@/components/guest/AddSong";
 import { RoomTab } from "@/components/guest/RoomTab";
+import { TitleIcon } from "@/components/TitleIcon";
 import { TabBar, type GuestScreen } from "@/components/guest/TabBar";
 import { VerdictOverlay } from "@/components/VerdictOverlay";
 import { Toast } from "@/components/Toast";
@@ -89,8 +90,11 @@ export function GuestApp() {
   if (removed) {
     return (
       <Centered>
-        <div style={{ fontWeight: 700, marginBottom: 6 }}>You&apos;ve been removed from this room</div>
-        <div style={{ color: "var(--brown)", fontSize: 14 }}>Ask the host if you think that was a mistake.</div>
+        <SwipedScene />
+        <div style={{ fontWeight: 700, marginBottom: 6 }}>Somebody took your headphones</div>
+        <div style={{ color: "var(--brown)", fontSize: 14 }}>
+          The host removed you from this room. Ask them if you think that was a mistake.
+        </div>
       </Centered>
     );
   }
@@ -141,6 +145,31 @@ export function GuestApp() {
           }
         />
       )}
+    </div>
+  );
+}
+
+/**
+ * Getting thrown out of a room was a line of bold text on an empty white
+ * screen, which reads like a crash rather than like something a person did.
+ *
+ * Both drawings come out of the awards sprite, so this costs no new art: a
+ * runner already mid-stride and a pair of earbuds, put together into
+ * somebody legging it with your music. They move on the same clock, the
+ * earbuds swinging a beat behind the hand that has them.
+ */
+function SwipedScene() {
+  return (
+    <div className="swipe-scene" aria-hidden="true">
+      <span className="swipe-line" style={{ top: 26, left: 2, width: 26, animationDelay: "-0.5s" }} />
+      <span className="swipe-line" style={{ top: 48, left: 10, width: 17 }} />
+      <span className="swipe-line" style={{ top: 68, left: 0, width: 22, animationDelay: "-0.8s" }} />
+      <span className="swipe-buds">
+        <TitleIcon name="earbuds" color="var(--red)" size={38} />
+      </span>
+      <span className="swipe-runner">
+        <TitleIcon name="run" color="var(--ink)" size={80} />
+      </span>
     </div>
   );
 }
