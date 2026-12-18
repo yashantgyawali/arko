@@ -270,22 +270,24 @@ export default function LandingPage() {
             marginTop: 20,
             border: "2px solid var(--ink)",
             borderRadius: "var(--radius-lg)",
-            background: "var(--paper)",
+            background: "var(--orange)",
             padding: "26px 22px",
             textAlign: "center",
-            boxShadow: "var(--shadow-yellow)",
+            boxShadow: "var(--shadow-ink)",
           }}
         >
           <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 22 }}>
             Put it on tonight
           </div>
-          <p style={{ ...BODY, margin: "6px 0 18px", color: "var(--brown)" }}>
+          {/* Ink, not brown: brown on this orange is 4.1 to 1, which is under
+              the line for text this size. */}
+          <p style={{ ...BODY, margin: "6px 0 18px", color: "var(--ink)" }}>
             It takes about ten seconds to start a room.
           </p>
           <div style={{ display: "flex", flexDirection: "column", gap: 12, maxWidth: 300, margin: "0 auto" }}>
             <Link
               href="/host/new"
-              className="btn btn-primary"
+              className="btn btn-ink"
               style={{ padding: "16px 24px", fontSize: 18, textDecoration: "none", textAlign: "center" }}
             >
               Host a room

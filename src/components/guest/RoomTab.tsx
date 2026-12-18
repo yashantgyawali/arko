@@ -6,6 +6,8 @@ import { MIN_LOCK_MEMBERS, roomSize, threshold, type SkipRule } from "@/lib/form
 import { titleLeader, titlesForRoom } from "@/lib/titles";
 import { TitleIcon, inkFor } from "@/components/TitleIcon";
 import { Avatar } from "@/components/Avatar";
+import { Tally } from "@/components/Tally";
+import { useFlip } from "@/lib/use-flip";
 import { YourSongs } from "@/components/guest/YourSongs";
 
 const CARD_BG = "var(--paper)";
@@ -17,6 +19,9 @@ export function RoomTab({ onShare, onLeave }: { onShare: () => void; onLeave: ()
   // The host never votes or gets scored — showing up in this leaderboard
   // would read as the host competing in their own room.
   const ranked = members.filter((m) => !m.is_host).sort((a, b) => b.points - a.points);
+  // Overtaking somebody should look like overtaking somebody. Without this
+  // the two rows swap between frames and nobody sees it happen.
+  const rowRef = useFlip(ranked.map((m) => m.id));
   // Two taps to leave: it deletes your member row, so your score goes with it
   // and a mis-tap would be genuinely annoying to undo.
   const [armed, setArmed] = useState(false);
@@ -97,6 +102,7 @@ export function RoomTab({ onShare, onLeave }: { onShare: () => void; onLeave: ()
             return (
               <div
                 key={m.id}
+                ref={rowRef(m.id)}
                 style={{
                   display: "flex",
                   alignItems: "center",
@@ -117,9 +123,10 @@ export function RoomTab({ onShare, onLeave }: { onShare: () => void; onLeave: ()
                     {m.songs_kept} song{m.songs_kept === 1 ? "" : "s"} kept
                   </div>
                 </div>
-                <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 19, flex: "none" }}>
-                  {m.points}
-                </div>
+                <Tally
+                  value={m.points}
+                  style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 19, flex: "none" }}
+                />
               </div>
             );
           })}

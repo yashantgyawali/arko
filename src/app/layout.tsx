@@ -3,6 +3,7 @@ import { Manrope, Patrick_Hand, Atkinson_Hyperlegible } from "next/font/google";
 import "./globals.css";
 import { Seasonal } from "@/components/Seasonal";
 import { IconSprite } from "@/components/IconSprite";
+import { PressPop } from "@/components/PressPop";
 import { SITE_URL } from "@/lib/format";
 
 const manrope = Manrope({
@@ -66,6 +67,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body>
         {children}
+        <PressPop />
         <Seasonal />
         <IconSprite />
       </body>

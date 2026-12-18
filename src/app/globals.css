@@ -4,7 +4,13 @@
   --red: #f16147;
   --red-dark: #ad3a26;
   --yellow: #f3b952;
+  /* The page. --beige is no longer it: that is now only the warm tint
+     under a hover, a meter track or a row that is yours. */
+  --page: #ffffff;
   --beige: #faf1e4;
+  /* Sits between the red and the yellow, and is the only one of the three
+     that both of them stay legible against. */
+  --orange: #ef8b45;
   --ink: #130d01;
   --brown: #5a3a1f;
   --paper: #ffffff;
@@ -21,6 +27,7 @@
   --shadow-yellow-lg: 7px 7px 0 0 var(--yellow);
   --shadow-ink: 4px 4px 0 0 var(--ink);
   --shadow-red: 4px 4px 0 0 var(--red);
+  --shadow-paper: 5px 5px 0 0 var(--paper);
 
   --font-body: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
@@ -50,7 +57,7 @@ body {
 }
 
 body {
-  background: var(--beige);
+  background: var(--page);
   color: var(--ink);
   font-family: var(--font-body);
   font-size: 16px;
@@ -198,6 +205,21 @@ button:focus-visible {
 .btn-secondary:hover:not(:disabled) {
   background: var(--yellow);
 }
+/* For the orange card. Red on orange is one and a half to one, so the
+   usual primary disappears there; ink does the opposite. */
+.btn-ink {
+  background: var(--ink);
+  color: var(--beige);
+  box-shadow: var(--shadow-paper);
+}
+.btn-ink:hover:not(:disabled) {
+  transform: translate(-3px, -3px);
+  box-shadow: 8px 8px 0 0 var(--paper);
+}
+.btn-ink:active:not(:disabled) {
+  transform: translate(0, 0);
+  box-shadow: 2px 2px 0 0 var(--paper);
+}
 .btn-dark {
   background: var(--ink);
   color: var(--beige);
@@ -245,7 +267,7 @@ button:focus-visible {
   position: relative;
   display: flex;
   align-items: center;
-  padding: 8px 15px;
+  padding: 13px 15px;
   background: var(--paper);
   border: 3px solid var(--ink);
   border-radius: var(--radius-md);
@@ -258,9 +280,9 @@ button:focus-visible {
   min-width: 0;
   /* Clear of both ends, so what you type lands in the middle of the box and
      never runs under either control. */
-  padding: 0 46px;
+  padding: 0 52px;
   font-family: var(--font-body);
-  font-size: 18px;
+  font-size: 20px;
   text-align: center;
   color: var(--ink);
   background: none;
@@ -285,8 +307,8 @@ button:focus-visible {
   right: 11px;
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 38px;
+  height: 38px;
   color: var(--ink);
   background: var(--beige);
   border: 2px solid var(--ink);
@@ -299,6 +321,62 @@ button:focus-visible {
 }
 .reshuffle:active {
   transform: scale(0.92);
+}
+
+/* Press.
+   Written as `scale`, not as a transform, on purpose: scale is its own
+   property and multiplies with whatever transform a button already has, so
+   the primary button keeps dropping into its shadow while it squashes.
+   Added by <PressPop /> on pointerdown and taken off when it finishes,
+   because an :active rule stops dead the moment a finger lifts. */
+@keyframes nSquash {
+  0% {
+    scale: 1 1;
+  }
+  30% {
+    scale: 1.09 0.89;
+  }
+  60% {
+    scale: 0.96 1.06;
+  }
+  85% {
+    scale: 1.015 0.99;
+  }
+  100% {
+    scale: 1 1;
+  }
+}
+.pressed {
+  animation: nSquash 300ms cubic-bezier(0.3, 0.9, 0.4, 1) both;
+}
+
+/* Voted out.
+   A song the room rejects should leave like it was shoved, not like it was
+   switched off: a flinch back, then over and out to the right. */
+@keyframes nKnocked {
+  0% {
+    transform: translate(0, 0) rotate(0);
+    opacity: 1;
+  }
+  22% {
+    transform: translate(-9px, 0) rotate(-3deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(135%, 46px) rotate(22deg);
+    opacity: 0;
+  }
+}
+.knocked {
+  animation: nKnocked 420ms cubic-bezier(0.5, 0, 0.75, 0.4) both;
+  pointer-events: none;
+}
+
+/* Rows closing a gap, or trading places on the leaderboard. Driven from
+   JavaScript, which measures where a row was, puts it back there, and then
+   releases it. This is the curve it travels on. */
+.flipping {
+  transition: transform 380ms cubic-bezier(0.34, 1.32, 0.5, 1);
 }
 
 /* Faces are never quite still. One pixel up, a degree of tilt, over about
@@ -509,11 +587,39 @@ input[type="checkbox"] {
   background: rgba(250, 241, 228, 0.09);
 }
 /* Filled, not underlined. Where you are should be the brightest thing down
-   here, and a three pixel rule on a dark strip was not it. */
+   here, and a three pixel rule on a dark strip was not it. The fill is one
+   element that slides between the three, below, rather than three fills
+   taking turns being on. */
 .tabbar-btn[aria-current="page"] {
   color: var(--ink);
   font-weight: 700;
+}
+
+/* One pill for the whole bar. It is exactly a column wide, so moving it a
+   column plus a gap lands it dead on the next tab. It stretches along the
+   way and settles back, which is the whole reason to move it rather than
+   switch it. */
+.tab-pill {
+  position: absolute;
+  z-index: 0;
+  top: 7px;
+  bottom: calc(7px + var(--safe-b));
+  left: 8px;
+  width: calc((100% - 28px) / 3);
   background: var(--yellow);
+  border-radius: var(--radius-md);
+  transform: translateX(calc((100% + 6px) * var(--tab-i, 0)));
+  transition:
+    transform 360ms cubic-bezier(0.34, 1.38, 0.5, 1),
+    scale 360ms cubic-bezier(0.34, 1.38, 0.5, 1);
+}
+.tabbar.sliding .tab-pill {
+  scale: 1.07 0.94;
+}
+/* Above the pill, so the label reads on top of it rather than under it. */
+.tabbar-btn {
+  position: relative;
+  z-index: 1;
 }
 
 /* Minimum comfortable touch target (iOS HIG / WCAG 2.5.5). */
@@ -539,7 +645,7 @@ input[type="checkbox"] {
   display: flex;
   flex-direction: column;
   overflow-y: auto;
-  background: var(--beige);
+  background: var(--page);
 }
 .console-main {
   flex: 1;
@@ -591,7 +697,7 @@ input[type="checkbox"] {
     align-items: center;
     gap: 12px;
     padding: 10px 16px;
-    background: var(--beige);
+    background: var(--page);
     border-bottom: 2px solid var(--ink);
   }
   .console-main {
@@ -629,11 +735,15 @@ input[type="checkbox"] {
 .lights {
   position: fixed;
   top: 0;
-  left: 0;
-  right: 0;
+  /* Hanging past both edges, so the sway below never pulls an end of the
+     string into view. */
+  left: -4%;
+  right: -4%;
   height: 17px;
   z-index: 20;
   pointer-events: none;
+  transform-origin: 50% 0;
+  animation: nSway 11s ease-in-out infinite;
   background:
     radial-gradient(circle at 12px 10.5px, var(--red) 0 3.2px, transparent 3.6px),
     radial-gradient(circle at 36px 10.5px, var(--yellow) 0 3.2px, transparent 3.6px),
@@ -645,25 +755,81 @@ input[type="checkbox"] {
 }
 /* The same bulbs again, bigger and soft, breathing underneath: one animation
    for the whole string instead of one per bulb. */
+/* The glow, in two groups rather than one. A whole string breathing in
+   unison reads as a dimmer being turned; cheap lights flicker a few bulbs at
+   a time, so the red and green run on one clock and the yellow on another. */
+.lights::before,
 .lights::after {
   content: "";
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(circle at 12px 10.5px, rgba(241, 97, 71, 0.6) 0 1px, rgba(241, 97, 71, 0) 6px),
-    radial-gradient(circle at 36px 10.5px, rgba(243, 185, 82, 0.6) 0 1px, rgba(243, 185, 82, 0) 6px),
-    radial-gradient(circle at 60px 10.5px, rgba(47, 107, 79, 0.6) 0 1px, rgba(47, 107, 79, 0) 6px);
   background-size: 72px 17px;
   background-repeat: repeat-x;
-  animation: nTwinkle 3.2s ease-in-out infinite;
 }
+.lights::before {
+  background:
+    radial-gradient(circle at 12px 10.5px, rgba(241, 97, 71, 0.6) 0 1px, rgba(241, 97, 71, 0) 6px),
+    radial-gradient(circle at 60px 10.5px, rgba(47, 107, 79, 0.6) 0 1px, rgba(47, 107, 79, 0) 6px);
+  animation: nTwinkle 4.1s ease-in-out infinite;
+}
+.lights::after {
+  background: radial-gradient(circle at 36px 10.5px, rgba(243, 185, 82, 0.6) 0 1px, rgba(243, 185, 82, 0) 6px);
+  animation: nTwinkle 3.2s ease-in-out -1.4s infinite;
+}
+/* Not a sine. The stops are deliberately uneven and some of them are two
+   per cent apart, which is what makes it read as a bulb catching rather
+   than as something fading up and down on a timer. */
 @keyframes nTwinkle {
-  0%,
-  100% {
-    opacity: 0.2;
+  0% {
+    opacity: 0.26;
   }
-  50% {
-    opacity: 0.85;
+  9% {
+    opacity: 0.82;
+  }
+  12% {
+    opacity: 0.34;
+  }
+  17% {
+    opacity: 0.78;
+  }
+  44% {
+    opacity: 0.88;
+  }
+  47% {
+    opacity: 0.55;
+  }
+  52% {
+    opacity: 0.86;
+  }
+  78% {
+    opacity: 0.3;
+  }
+  81% {
+    opacity: 0.62;
+  }
+  100% {
+    opacity: 0.26;
+  }
+}
+
+/* Wind. A fifth of a degree either way, which across the width of a window
+   is a few pixels at the ends and nothing at all in the middle: the string
+   is pinned at both ends, so that is the only way it can move. */
+@keyframes nSway {
+  0% {
+    transform: rotate(-0.18deg) translateY(0);
+  }
+  28% {
+    transform: rotate(0.1deg) translateY(1px);
+  }
+  54% {
+    transform: rotate(0.2deg) translateY(0.4px);
+  }
+  76% {
+    transform: rotate(-0.06deg) translateY(1.4px);
+  }
+  100% {
+    transform: rotate(-0.18deg) translateY(0);
   }
 }
 
@@ -681,9 +847,10 @@ input[type="checkbox"] {
   position: absolute;
   top: -12px;
   border-radius: 50%;
-  background: var(--paper);
-  /* Pure white is only just lighter than the beige page, so each flake
-     carries its own small glow to stay visible off the dark artwork. */
+  background: #e9eff6;
+  /* The page is white, so a white flake is invisible on it. Each one is a
+     cold grey with its own small glow, which is what keeps it readable
+     over the dark artwork too. */
   box-shadow: 0 0 5px rgba(255, 255, 255, 0.95);
   animation-name: nFall;
   animation-timing-function: linear;
@@ -713,10 +880,12 @@ input[type="checkbox"] {
   height: 34px;
   z-index: 19;
   pointer-events: none;
+  /* Not white. The page is white now, and white snow on it is nothing at
+     all, so this is the faintest cold grey that still reads as snow. */
   background:
-    radial-gradient(22px 15px at 31px 100%, #fff 0 99.5%, transparent 100%),
-    radial-gradient(30px 11px at 83px 100%, #fff 0 99.5%, transparent 100%),
-    linear-gradient(#fff 0 0);
+    radial-gradient(22px 15px at 31px 100%, #e9eff6 0 99.5%, transparent 100%),
+    radial-gradient(30px 11px at 83px 100%, #e9eff6 0 99.5%, transparent 100%),
+    linear-gradient(#e9eff6 0 0);
   /* Three repeats, no two the same width, so the humps never line up into a
      pattern you can count. */
   background-size:
@@ -745,6 +914,7 @@ input[type="checkbox"] {
 [data-season="christmas"] .tabbar::before {
   content: "";
   position: absolute;
+  z-index: 2;
   left: 0;
   right: 0;
   bottom: 0;
@@ -815,6 +985,8 @@ input[type="checkbox"] {
   .tabbar::before {
     display: none;
   }
+  .lights,
+  .lights::before,
   .lights::after {
     animation: none;
     opacity: 0.5;

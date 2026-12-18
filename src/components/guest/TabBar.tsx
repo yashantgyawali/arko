@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
+
 export type GuestScreen = "vote" | "search" | "room";
 
 function NowPlayingIcon() {
@@ -39,8 +41,24 @@ const TABS: { key: GuestScreen; label: string; Icon: () => React.JSX.Element }[]
 ];
 
 export function TabBar({ screen, onChange }: { screen: GuestScreen; onChange: (s: GuestScreen) => void }) {
+  const index = Math.max(0, TABS.findIndex((t) => t.key === screen));
+  // The pill stretches along the way and settles back. It is a class rather
+  // than part of the transition so it can start and end with the travel.
+  const [sliding, setSliding] = useState(false);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    setSliding(true);
+    const t = setTimeout(() => setSliding(false), 360);
+    return () => clearTimeout(t);
+  }, [index]);
+
   return (
-    <nav className="tabbar" aria-label="Sections">
+    <nav className={sliding ? "tabbar sliding" : "tabbar"} aria-label="Sections">
+      <span className="tab-pill" aria-hidden="true" style={{ ["--tab-i" as string]: index }} />
       {TABS.map((t) => {
         const active = screen === t.key;
         return (

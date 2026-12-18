@@ -164,9 +164,14 @@ export function YourSongs() {
             if (drag.from < drag.to && i > drag.from && i <= drag.to) shift = -drag.step;
             else if (drag.to < drag.from && i >= drag.to && i < drag.from) shift = drag.step;
           }
+          const out = removing === q.id;
           return (
             <div
               key={q.id}
+              // Taken out of the queue, not switched off: the row flinches
+              // and goes over the side. The real delete arrives over
+              // realtime a moment later and takes the node with it.
+              className={out ? "knocked" : undefined}
               style={{
                 position: "relative",
                 zIndex: held ? 2 : 1,
@@ -177,8 +182,7 @@ export function YourSongs() {
                 border: `1px solid ${held ? "var(--ink)" : CARD_BORDER}`,
                 borderRadius: "var(--radius-md)",
                 background: CARD_BG,
-                opacity: removing === q.id ? 0.45 : 1,
-                transform: `translateY(${held ? drag!.dy : shift}px)`,
+                transform: out ? undefined : `translateY(${held ? drag!.dy : shift}px)`,
                 // The held row has to track the finger exactly; the ones it
                 // pushes past look better easing into place.
                 transition: held ? "none" : "transform 160ms ease",

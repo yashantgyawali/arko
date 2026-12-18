@@ -48,7 +48,7 @@ export function AvatarStamp({
       {/* The face, tappable, at the left end. */}
       <button type="button" onClick={roll} aria-label="Give me a different face" className="stamp">
         <span key={hop} className="blob-hop" style={{ display: "block" }}>
-          <Avatar avatar={key} name={name || "your face"} size={42} />
+          <Avatar avatar={key} name={name || "your face"} size={48} />
         </span>
       </button>
 
