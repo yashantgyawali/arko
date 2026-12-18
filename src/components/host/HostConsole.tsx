@@ -235,11 +235,6 @@ export function HostConsole() {
   const skipped = queue.filter((q) => q.status === "skipped").length;
   const neinsTonight = members.reduce((a, m) => a + m.neins_cast, 0);
   const recentActivity = [...queue].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 6);
-  // The host never votes or gets scored — showing up in this leaderboard
-  // would read as the host competing in their own room.
-  const ranked = members
-    .filter((m) => !m.is_host)
-    .sort((a, b) => b.points + b.points_spent - (a.points + a.points_spent));
 
   // The invite has to carry the code, or the guest still has to be told it.
   const copyInvite = () => {
@@ -251,7 +246,6 @@ export function HostConsole() {
   // get into the room, so that is what the stage shows. A host opening a
   // fresh room used to be met by four boxes reporting zero.
   const inviting = !nowPlaying;
-  const scored = ranked.some((m) => m.points + m.points_spent > 0);
 
   return (
     <div className="console-shell">
@@ -591,9 +585,7 @@ export function HostConsole() {
           skipped={skipped}
           neinsTonight={neinsTonight}
           members={members}
-          ranked={ranked}
           recentActivity={recentActivity}
-          scored={scored}
         />
       )}
 
@@ -989,18 +981,14 @@ function RoomStats({
   skipped,
   neinsTonight,
   members,
-  ranked,
   recentActivity,
-  scored,
 }: {
   onClose: () => void;
   played: number;
   skipped: number;
   neinsTonight: number;
   members: MemberRow[];
-  ranked: MemberRow[];
   recentActivity: QueueItemRow[];
-  scored: boolean;
 }) {
   return (
     <div
@@ -1056,25 +1044,6 @@ function RoomStats({
                   </div>
                 )}
 
-                {scored && (
-                  <>
-                    <div className="console-head" style={{ marginTop: 26 }}>
-                      <h2>Best taste</h2>
-                    </div>
-                    <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
-                      {ranked.slice(0, 5).map((m, i) => (
-                        <div key={m.id} style={{ display: "flex", alignItems: "center", gap: 11 }}>
-                          <span style={{ width: 14, fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 13, color: "var(--brown)", flex: "none" }}>{i + 1}</span>
-                          <Avatar avatar={m.avatar} name={m.display_name} size={28} />
-                          <span style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                            {m.display_name}
-                          </span>
-                          <span style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 15, flex: "none" }}>{m.points + m.points_spent}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </>
-                )}
       </div>
     </div>
   );
