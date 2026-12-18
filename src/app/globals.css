@@ -465,6 +465,9 @@ input[type="checkbox"] {
 /* Bottom tab bar: sticky, thumb-reachable, clear of the home indicator.
    Dark regardless of which (light) screen sits above it — it's chrome, not
    page content, so it reads as one fixed anchor as the guest moves around. */
+/* The bar an ink border would be invisible on, so it gets its edges another
+   way: a lit line along the top and a shadow thrown up onto the page, which
+   together say the bar sits above the content rather than at the end of it. */
 .tabbar {
   flex: none;
   position: sticky;
@@ -472,33 +475,45 @@ input[type="checkbox"] {
   z-index: 30;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  border-top: 1px solid var(--ink);
+  gap: 6px;
+  padding: 7px 8px calc(7px + var(--safe-b));
   background: var(--ink);
-  padding-bottom: var(--safe-b);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  box-shadow:
+    inset 0 2px 0 rgba(250, 241, 228, 0.16),
+    0 -7px 16px rgba(19, 13, 1, 0.2);
 }
+/* Each tab is its own rounded target rather than a third of a strip, so the
+   three of them read as buttons. Dim grey labels were the other half of the
+   problem: at just over five to one against the ink, two of the three tabs
+   looked switched off. These sit near ten. */
 .tabbar-btn {
-  min-height: 52px;
-  padding: 9px 4px 8px;
+  min-height: 50px;
+  padding: 7px 4px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 4px;
   font-size: 12px;
-  text-align: center;
-  border: 0;
-  border-top: 3px solid transparent;
-  background: transparent;
-  cursor: pointer;
-  color: rgba(250, 241, 228, 0.55);
   font-weight: 600;
-  transition: color 150ms ease, border-color 150ms ease;
+  text-align: center;
+  color: rgba(250, 241, 228, 0.75);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: color 140ms ease, background 140ms ease;
 }
+.tabbar-btn:active {
+  background: rgba(250, 241, 228, 0.09);
+}
+/* Filled, not underlined. Where you are should be the brightest thing down
+   here, and a three pixel rule on a dark strip was not it. */
 .tabbar-btn[aria-current="page"] {
-  color: var(--yellow);
+  color: var(--ink);
   font-weight: 700;
-  border-top-color: var(--yellow);
-  background: rgba(250, 241, 228, 0.06);
+  background: var(--yellow);
 }
 
 /* Minimum comfortable touch target (iOS HIG / WCAG 2.5.5). */
@@ -716,16 +731,14 @@ input[type="checkbox"] {
   transform: translateY(34px);
   animation: nSettle 180s ease-in-out infinite;
 }
-/* Snow piles up on the tab bar, because in a room the bar is the floor: the
-   drift down at the bottom of the window is behind it and nobody ever sees
-   it there.
+/* Snow settles on the floor of the bar, because in a room the bar is the
+   floor: the drift along the bottom of the window is behind it and nobody
+   in a room has ever seen it there.
 
-   It lands on the top edge and fills downward into the bar itself, where
-   white on ink actually reads. On the beige above it, white on cream does
-   not, which is why only the humps poke out up there.
-
-   It never takes a tap, and it melts off the icons every couple of minutes
-   regardless, so the bar is always a bar first and weather second. */
+   Against the ink, white finally has something to read against. It never
+   takes a tap, and it stops at the bottom of the labels and melts off them
+   every couple of minutes anyway, so the bar is a bar first and weather
+   second. */
 [data-season="christmas"] .tabbar {
   position: relative;
 }
@@ -734,48 +747,45 @@ input[type="checkbox"] {
   position: absolute;
   left: 0;
   right: 0;
-  /* nine pixels proud of the bar, eighteen down into it */
-  top: -9px;
-  height: 27px;
+  bottom: 0;
+  /* as deep as the bottom of the labels, and no deeper */
+  height: 15px;
   pointer-events: none;
   background:
-    radial-gradient(21px 11px at 30px 100%, #fff 0 99.5%, transparent 100%),
-    radial-gradient(29px 9px at 79px 100%, #fff 0 99.5%, transparent 100%),
+    radial-gradient(19px 9px at 27px 100%, #fff 0 99.5%, transparent 100%),
+    radial-gradient(26px 7px at 71px 100%, #fff 0 99.5%, transparent 100%),
     linear-gradient(#fff 0 0);
   /* Three repeats, no two the same width, so the humps never line up into a
      pattern you can count. */
   background-size:
-    101px 11px,
-    147px 9px,
-    100% calc(100% - 9px);
+    97px 9px,
+    139px 7px,
+    100% 8px;
   background-position:
-    0 0,
-    0 2px,
+    0 calc(100% - 7px),
+    0 calc(100% - 7px),
     0 100%;
   background-repeat: repeat-x;
-  /* The faintest edge, or the part sitting above the bar disappears into
-     the page, which is nearly the same colour. */
-  filter: drop-shadow(0 -1px 0 rgba(19, 13, 1, 0.13));
-  /* Revealed top down by clipping rather than grown by height, so nothing
-     on the page is laid out twice. */
-  clip-path: inset(0 0 100% 0);
+  /* Revealed from the floor up by clipping rather than grown by height, so
+     nothing in the bar is laid out twice. */
+  clip-path: inset(100% 0 0 0);
   animation: nLedge 180s ease-in-out infinite;
 }
 @keyframes nLedge {
   /* bare bar */
   0% {
-    clip-path: inset(0 0 100% 0);
+    clip-path: inset(100% 0 0 0);
   }
-  /* as deep as it gets, which is the top of the icons and no further */
+  /* piled as deep as it gets */
   46% {
     clip-path: inset(0 0 0 0);
   }
   /* going, slowly enough that nobody watches it happen */
   64% {
-    clip-path: inset(0 0 26% 0);
+    clip-path: inset(32% 0 0 0);
   }
   100% {
-    clip-path: inset(0 0 100% 0);
+    clip-path: inset(100% 0 0 0);
   }
 }
 
