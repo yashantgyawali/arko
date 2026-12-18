@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useRoomContext } from "@/lib/room-context";
 import { castVote } from "@/lib/actions";
 import { voteCounts } from "@/lib/derive";
@@ -11,6 +12,7 @@ import { TitleIcon } from "@/components/TitleIcon";
 
 export function NowPlaying() {
   const { room, members, votes, myMember, nowPlaying, elapsedS, isPaused } = useRoomContext();
+  const [copied, setCopied] = useState(false);
 
   if (!room) return null;
 
@@ -107,6 +109,34 @@ export function NowPlaying() {
             }}
           />
 
+          {/* Top right, where the artwork is emptiest: the two things you
+              might want to do with a song that is not voting on it. */}
+          <div className="np-tools">
+            <button
+              className="np-tool"
+              onClick={() => {
+                navigator.clipboard
+                  ?.writeText(`https://www.youtube.com/watch?v=${nowPlaying.video_id}`)
+                  .catch(() => {});
+                setCopied(true);
+                window.setTimeout(() => setCopied(false), 1500);
+              }}
+              aria-label="Copy this song's YouTube link"
+              title="Copy the YouTube link"
+            >
+              {copied ? (
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M4.5 12.5l5 5 10-11" />
+                </svg>
+              ) : (
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="11" height="11" rx="2.5" />
+                  <path d="M15 5.5A2.5 2.5 0 0 0 12.5 3h-7A2.5 2.5 0 0 0 3 5.5v7A2.5 2.5 0 0 0 5.5 15" />
+                </svg>
+              )}
+            </button>
+          </div>
+
           <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: "18px 18px 16px" }}>
             <LyricsTicker />
             {locked && (
@@ -140,59 +170,46 @@ export function NowPlaying() {
             <div style={{ marginTop: 4, fontSize: 14, color: "rgba(250,241,228,.78)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
               {nowPlaying.artist} · added by {members.find((m) => m.id === nowPlaying.added_by)?.display_name ?? "someone"}
             </div>
-            <div style={{ marginTop: 12, display: "flex", justifyContent: "space-between", fontSize: 11, fontWeight: 700, color: "rgba(250,241,228,.65)", marginBottom: 4 }}>
-              <span>{mmss(Math.min(elapsedS, nowPlaying.duration_s))}</span>
-              <span>{mmss(nowPlaying.duration_s)}</span>
-            </div>
-            <div style={{ height: 4, borderRadius: 999, background: "rgba(250,241,228,.25)", overflow: "hidden" }}>
-              <div style={{ height: "100%", background: "var(--red)", transition: "width 900ms linear", width: `${progressPct}%` }} />
+            {/* The same wandering stroke the host's console runs, with a
+                note riding the head of it. */}
+            <div className="stage-track">
+              <span className="stage-time">{mmss(Math.min(elapsedS, nowPlaying.duration_s))}</span>
+              <div className="stage-line-wrap">
+                <div className="stage-line">
+                  <div className="stage-line-fill" style={{ width: `${progressPct}%` }} />
+                </div>
+                <span className="stage-head" aria-hidden="true" style={{ left: `${progressPct}%` }}>
+                  <TitleIcon name="musical-notes" color="var(--yellow)" size={19} />
+                </span>
+              </div>
+              <span className="stage-time">{mmss(nowPlaying.duration_s)}</span>
             </div>
 
             {!locked && (
-              <div style={{ marginTop: 16, display: "flex", alignItems: "center", gap: 12 }}>
+              <div className="np-vote">
                 <button
                   onClick={() => vote("nein")}
                   disabled={!canVote}
                   aria-pressed={myVote === "nein"}
                   aria-label="Nein, skip this song"
-                  className="tap"
-                  style={{
-                    flex: 1,
-                    height: 50,
-                    borderRadius: 999,
-                    border: myVote === "nein" ? "2px solid var(--yellow)" : "2px solid rgba(250,241,228,.35)",
-                    background: myVote === "nein" ? "var(--paper)" : "rgba(255,255,255,.1)",
-                    color: myVote === "nein" ? "var(--ink)" : "var(--paper)",
-                    fontFamily: "var(--font-display)",
-                    fontSize: 16,
-                    fontWeight: 800,
-                    opacity: canVote ? 1 : 0.4,
-                    cursor: canVote ? "pointer" : "default",
-                  }}
+                  className={myVote === "nein" ? "np-key np-key-nein is-on tap" : "np-key np-key-nein tap"}
                 >
-                  Nein
+                  <span className="np-key-face">
+                    <TitleIcon name="thumb-down" color="currentColor" size={30} />
+                  </span>
+                  <span className="np-key-word">Nein</span>
                 </button>
                 <button
                   onClick={() => vote("ahoy")}
                   disabled={!canVote}
                   aria-pressed={myVote === "ahoy"}
                   aria-label="Ahoy, keep this song"
-                  className="tap"
-                  style={{
-                    flex: 1,
-                    height: 50,
-                    borderRadius: 999,
-                    border: myVote === "ahoy" ? "2px solid var(--yellow)" : "2px solid var(--red)",
-                    background: "var(--red)",
-                    color: "var(--paper)",
-                    fontFamily: "var(--font-display)",
-                    fontSize: 16,
-                    fontWeight: 800,
-                    opacity: canVote ? 1 : 0.4,
-                    cursor: canVote ? "pointer" : "default",
-                  }}
+                  className={myVote === "ahoy" ? "np-key np-key-ahoy is-on tap" : "np-key np-key-ahoy tap"}
                 >
-                  Ahoy
+                  <span className="np-key-face">
+                    <TitleIcon name="party-popper" color="currentColor" size={30} />
+                  </span>
+                  <span className="np-key-word">Ahoy</span>
                 </button>
               </div>
             )}

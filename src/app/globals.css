@@ -1795,8 +1795,8 @@ body:has(.guest-shell) .lights-rail {
   pointer-events: none;
 }
 
-/* The words on the video, karaoke style: the line sits in outline and a
-   bright copy wipes across it over exactly as long as the line lasts. */
+/* The words on the video. The line being sung is lit and its neighbours
+   are dimmed, and that is the whole effect. */
 .karaoke {
   margin-bottom: 12px;
   display: flex;
@@ -1820,49 +1820,26 @@ body:has(.guest-shell) .lights-rail {
   white-space: nowrap;
 }
 .karaoke-line {
-  position: relative;
   max-width: 94%;
-}
-.karaoke-ghost,
-.karaoke-fill {
   font-family: var(--font-display);
   font-weight: 800;
   font-size: clamp(19px, 2.9vw, 46px);
   line-height: 1.18;
   letter-spacing: -0.01em;
-  display: block;
-}
-.karaoke-ghost {
-  color: rgba(250, 241, 228, 0.42);
-  -webkit-text-stroke: 1px rgba(19, 13, 1, 0.35);
-}
-/* Laid exactly over the outline, revealed left to right. Same text, same
-   box, so the two never disagree about where a word sits even as the line
-   wraps. */
-.karaoke-fill {
-  position: absolute;
-  inset: 0;
   color: var(--yellow);
   -webkit-text-stroke: 1px rgba(19, 13, 1, 0.55);
-  clip-path: inset(0 100% 0 0);
-  animation: nSing linear both;
+  /* The line changes on its own clock, so it arrives rather than snaps. */
+  transition: color 180ms ease;
 }
-@keyframes nSing {
-  to {
-    clip-path: inset(0 0 0 0);
-  }
+/* Held before the first line is due, so it reads as the song's opening
+   waiting its turn and not as a line already missed. */
+.karaoke-waiting {
+  color: rgba(250, 241, 228, 0.55);
 }
-/* The toggle, lit while the words are up. */
-.stage-key-on {
-  background: var(--yellow);
-  color: var(--ink);
-  border-color: var(--ink);
-}
-@media (prefers-reduced-motion: reduce) {
-  .karaoke-fill {
-    animation: none;
-    clip-path: inset(0 0 0 0);
-  }
+/* The link that puts the words up, lit while they are. */
+.stage-lyrics-on {
+  color: var(--yellow);
+  border-bottom-color: currentColor;
 }
 
 /* The row the foot used to be, now that the words sit above it. */
@@ -1877,8 +1854,7 @@ body:has(.guest-shell) .lights-rail {
   margin-bottom: 0;
   gap: 8px;
 }
-.stage-present .karaoke-ghost,
-.stage-present .karaoke-fill {
+.stage-present .karaoke-line {
   font-size: clamp(26px, 3.6vw, 58px);
 }
 .stage-present .karaoke-side {
@@ -1896,8 +1872,7 @@ body:has(.guest-shell) .lights-rail {
   .stage:not(.stage-present) .karaoke-side {
     display: none;
   }
-  .stage:not(.stage-present) .karaoke-ghost,
-  .stage:not(.stage-present) .karaoke-fill {
+  .stage:not(.stage-present) .karaoke-line {
     font-size: 15px;
     line-height: 1.25;
     display: -webkit-box;
@@ -1943,4 +1918,137 @@ body:has(.guest-shell) .lights-rail {
     width: 36px;
     height: 36px;
   }
+}
+
+/* The lyrics switch. Pause and Skip are the two things a host reaches for
+   mid-song, so this one keeps out of their way: a line of text next to
+   them rather than a third key competing for the same glance. */
+.stage-lyrics {
+  align-self: center;
+  margin-left: 6px;
+  padding: 4px 2px;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.01em;
+  color: rgba(250, 241, 228, 0.62);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
+  transition: color 140ms ease, border-color 140ms ease;
+}
+.stage-lyrics:hover,
+.stage-lyrics:focus-visible {
+  color: var(--paper);
+  border-bottom-color: currentColor;
+}
+
+/* ---------- the guest's now playing ---------- */
+/* Two full-width slabs read like a cookie banner, and a room shouting Nein
+   at a song deserves better than that. Round stamps instead: the icon is
+   the button and the word sits under it. */
+.np-vote {
+  margin-top: 16px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 34px;
+}
+.np-key {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.np-key:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.np-key-face {
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  border-radius: 999px;
+  border: 3px solid;
+  transition: transform 140ms ease, background 140ms ease, box-shadow 140ms ease;
+}
+.np-key-word {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--paper);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.75);
+}
+.np-key-nein .np-key-face {
+  border-color: rgba(250, 241, 228, 0.5);
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--paper);
+}
+.np-key-ahoy .np-key-face {
+  border-color: var(--red);
+  background: var(--red);
+  color: var(--paper);
+}
+.np-key:not(:disabled):hover .np-key-face {
+  transform: translateY(-2px);
+}
+/* Cast. The ring says which way you went without a second colour scheme. */
+.np-key.is-on .np-key-face {
+  border-color: var(--yellow);
+  box-shadow: 0 0 0 4px rgba(243, 185, 82, 0.28);
+}
+.np-key-nein.is-on .np-key-face {
+  background: var(--paper);
+  color: var(--ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .np-key.is-on .np-key-face {
+    animation: nStamp 320ms ease;
+  }
+}
+@keyframes nStamp {
+  40% {
+    transform: scale(0.88) rotate(-5deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+
+/* The two things you might do with a song besides vote on it. Quiet until
+   looked for, so they never compete with the words on the artwork. */
+.np-tools {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.np-tool {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  cursor: pointer;
+  color: var(--paper);
+  background: rgba(19, 13, 1, 0.42);
+  border: 1.5px solid rgba(250, 241, 228, 0.3);
+  backdrop-filter: blur(4px);
+  transition: background 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+.np-tool:hover,
+.np-tool:focus-visible {
+  background: rgba(19, 13, 1, 0.68);
+  border-color: var(--paper);
+  transform: translateY(-1px);
 }

@@ -388,12 +388,10 @@ export function HostConsole() {
                 </button>
                 <button
                   onClick={toggleKaraoke}
-                  className={karaoke ? "stage-key stage-key-on" : "stage-key"}
+                  className={karaoke ? "stage-lyrics stage-lyrics-on" : "stage-lyrics"}
                   aria-pressed={karaoke}
-                  aria-label={karaoke ? "Hide the words" : "Show the words"}
                 >
-                  <TitleIcon name="megaphone" color="currentColor" size={20} />
-                  <span>Words</span>
+                  {karaoke ? "Hide lyrics" : "See lyrics"}
                 </button>
                 </div>
 
