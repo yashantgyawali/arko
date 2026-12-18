@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRoomContext } from "@/lib/room-context";
 import { MIN_LOCK_MEMBERS, initial, roomSize, threshold, type SkipRule } from "@/lib/format";
-import { bestBy, TITLES } from "@/lib/derive";
+import { titleLeader, titlesForRoom } from "@/lib/titles";
 import { YourSongs } from "@/components/guest/YourSongs";
 
 const CARD_BG = "var(--paper)";
@@ -11,7 +11,7 @@ const CARD_BORDER = "var(--brown)";
 const MUTED = "var(--brown)";
 
 export function RoomTab({ onShare, onLeave }: { onShare: () => void; onLeave: () => void }) {
-  const { room, members, myMember } = useRoomContext();
+  const { room, members, myMember, queue } = useRoomContext();
   // The host never votes or gets scored — showing up in this leaderboard
   // would read as the host competing in their own room.
   const ranked = members.filter((m) => !m.is_host).sort((a, b) => b.points - a.points);
@@ -23,6 +23,10 @@ export function RoomTab({ onShare, onLeave }: { onShare: () => void; onLeave: ()
     const t = setTimeout(() => setArmed(false), 3000);
     return () => clearTimeout(t);
   }, [armed]);
+
+  // Drawn from the room's own id, so every phone in the room is chasing the
+  // same awards and the next night's room draws a different hand.
+  const titles = useMemo(() => (room ? titlesForRoom(room.id) : []), [room]);
 
   const rule = room?.skip_rule as SkipRule;
   const total = roomSize(members);
@@ -128,11 +132,11 @@ export function RoomTab({ onShare, onLeave }: { onShare: () => void; onLeave: ()
           handed out when the night ends
         </div>
         <div style={{ marginTop: 14, display: "flex", flexDirection: "column", gap: 12 }}>
-          {TITLES.map((t) => {
-            const leader = bestBy(members, t.key);
+          {titles.map((t) => {
+            const leader = titleLeader(t, members, { queue });
             return (
               <div
-                key={t.key}
+                key={t.id}
                 style={{
                   display: "flex",
                   alignItems: "center",
@@ -145,21 +149,20 @@ export function RoomTab({ onShare, onLeave }: { onShare: () => void; onLeave: ()
               >
                 <div
                   style={{
-                    width: 34,
-                    height: 34,
+                    width: 38,
+                    height: 38,
                     borderRadius: "var(--radius-sm)",
                     border: "2px solid var(--ink)",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    fontFamily: "var(--font-display)",
-                    fontWeight: 800,
-                    fontSize: 15,
+                    fontSize: 19,
+                    lineHeight: 1,
                     flex: "none",
                     background: "var(--beige)",
                   }}
                 >
-                  {t.name === "Crowd pleaser" ? "★" : t.name === "Room villain" ? "!" : t.name === "Nein machine" ? "×" : "+"}
+                  {t.icon}
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontWeight: 700, fontSize: 15 }}>{t.name}</div>
