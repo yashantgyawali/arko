@@ -509,12 +509,6 @@ input[type="checkbox"] {
   .host-new-grid {
     grid-template-columns: 1fr !important;
   }
-  .console-grid {
-    grid-template-columns: 1fr !important;
-  }
-  .console-sidebar {
-    display: none !important;
-  }
 }
 
 /* =====================================================================
@@ -628,36 +622,351 @@ input[type="checkbox"] {
   min-height: 44px;
 }
 
-/* Host rail: stays put while the console scrolls, scrolls itself if short. */
+/* ============ host console ============
+   One column at every width. What changes between a phone and a television
+   is how big the stage is and whether the two lists sit side by side, never
+   what is on the screen. There is no rail: it held three links to three
+   places you can already see.
+
+   The screen has one subject, the stage, and the stage is either the song
+   or the way into the room. Everything else is small. */
 .console-shell {
   min-height: var(--app-h);
   display: flex;
-  align-items: flex-start;
+  flex-direction: column;
 }
-.console-sidebar {
+.console-bar {
   position: sticky;
   top: 0;
-  height: var(--app-h);
-  width: 240px;
-  flex: none;
-  border-right: 2px solid var(--ink);
-  padding: 22px 16px;
+  z-index: 30;
   display: flex;
-  flex-direction: column;
-  overflow-y: auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
   background: var(--page);
+  border-bottom: 2px solid var(--ink);
+}
+.console-bar-name {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.console-faces {
+  display: none;
+  align-items: center;
+  padding-left: 8px;
+  flex: none;
+}
+.console-count {
+  margin-left: 8px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--brown);
+}
+.console-code {
+  flex: none;
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: 0.14em;
+  padding: 8px 14px;
+  color: var(--ink);
+  background: var(--yellow);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-sm);
+}
+.console-gear {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-sm);
+}
+.console-gear:hover {
+  background: var(--yellow);
 }
 .console-main {
   flex: 1;
   min-width: 0;
-  padding: 24px 30px 44px;
+  padding: 16px 16px 40px;
+}
+.console-alarm {
+  margin-bottom: 14px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-md);
+  background: var(--yellow);
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* The stage. Sixteen by nine, and the only large thing on the page. */
+.stage {
+  position: relative;
+  max-width: 1080px;
+  margin: 0 auto;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-lg);
+}
+.stage-shield {
+  position: absolute;
+  inset: 0;
+  cursor: default;
+}
+
+/* Nothing playing, so the stage does the one useful job left: get people in.
+   Read from across a room, not from thirty centimetres.
+
+   Sixteen by nine is the video's shape, not this one's: on a phone that is
+   193 pixels of height for 245 pixels of invite, which cut the code in half
+   and lost the button entirely. While it is inviting the stage takes its
+   height from what is in it. */
+.stage-inviting {
+  aspect-ratio: auto;
+}
+.stage-invite {
+  position: relative;
+  min-height: clamp(250px, 46vh, 500px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px 18px;
+  text-align: center;
+  background: var(--ink);
+  color: var(--beige);
+}
+.stage-invite-hand {
+  font-family: var(--font-hand);
+  font-size: clamp(19px, 2.4vw, 34px);
+  color: var(--yellow);
+}
+.stage-code {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(54px, 13vw, 132px);
+  line-height: 1;
+  letter-spacing: 0.1em;
+  /* The letter-spacing hangs off the last character, which throws the
+     whole code off centre without this. */
+  text-indent: 0.1em;
+  color: var(--beige);
+}
+.stage-invite-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  text-align: left;
+}
+.stage-qr {
+  flex: none;
+  width: clamp(104px, 15vw, 188px);
+}
+.stage-qr > button {
+  width: 100%;
+}
+.stage-qr svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.stage-invite-host {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(16px, 1.9vw, 26px);
+  color: var(--yellow);
+}
+.stage-invite-sub {
+  margin-top: 3px;
+  font-size: clamp(13px, 1.3vw, 18px);
+  color: rgba(250, 241, 228, 0.78);
+}
+.stage-invite-btn {
+  margin-top: 12px;
+  padding: 11px 18px;
+  font-size: 14px;
+  box-shadow: 4px 4px 0 0 var(--yellow);
+}
+.stage-invite-btn:hover:not(:disabled) {
+  box-shadow: 7px 7px 0 0 var(--yellow);
+}
+.stage-invite-btn:active:not(:disabled) {
+  box-shadow: 2px 2px 0 0 var(--yellow);
+}
+
+/* Under the stage: what is playing, and the only three controls a host
+   needs while it does. Everything else lives behind the gear. */
+.stage-under {
+  max-width: 1080px;
+  margin: 18px auto 0;
+}
+.stage-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(24px, 4vw, 42px);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-wrap: pretty;
+}
+.stage-by {
+  margin-top: 5px;
+  font-size: clamp(14px, 1.6vw, 17px);
+  color: var(--brown);
+}
+.stage-dot {
+  margin: 0 7px;
+}
+.stage-progress {
+  margin-top: 16px;
+  height: 10px;
+  overflow: hidden;
+  background: var(--beige);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+}
+.stage-progress-fill {
+  height: 100%;
+  background: var(--red);
+  transition: width 900ms linear;
+}
+.stage-times {
+  margin-top: 6px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--brown);
+  font-variant-numeric: tabular-nums;
+}
+.stage-controls {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.stage-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  padding: 13px 22px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-md);
+  transition: background 140ms ease;
+}
+.stage-key:hover {
+  background: var(--yellow);
+}
+.stage-key-go {
+  color: var(--beige);
+  background: var(--ink);
+}
+.stage-key-go:hover {
+  color: var(--ink);
+  background: var(--yellow);
+}
+.stage-meter {
+  flex: 1;
+  min-width: 190px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.stage-meter > :first-child {
+  flex: 1;
+}
+.stage-tally {
+  flex: none;
+  font-weight: 700;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.stage-note {
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--red);
+}
+
+/* Trivia, not a dashboard. It used to be four cards that each said 0. */
+.console-trivia {
+  max-width: 1080px;
+  margin: 20px auto 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--brown);
+}
+.console-trivia span {
+  margin: 0 7px;
+  opacity: 0.5;
+}
+
+.console-cols {
+  max-width: 1080px;
+  margin: 26px auto 0;
+  display: grid;
+  gap: 26px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.console-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.console-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 21px;
+  letter-spacing: -0.02em;
+}
+.console-head span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--brown);
+}
+.console-nothing {
+  margin: 0;
+  font-size: 14px;
+  color: var(--brown);
 }
 
 /* Queue rows: fixed columns beat wrapping flex — at mid widths the old
    flex-wrap collapsed metadata into a ragged pile. */
+.queue-col-by {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
 .queue-row {
   display: grid;
-  grid-template-columns: 22px 50px minmax(0, 1fr) 130px 46px 84px 32px;
+  grid-template-columns: 22px 50px minmax(0, 1fr) 130px 46px 32px;
   align-items: center;
   gap: 14px;
   padding: 10px 12px;
@@ -665,43 +974,58 @@ input[type="checkbox"] {
   border-radius: var(--radius-md);
   background: var(--paper);
 }
-@media (max-width: 1100px) {
-  /* drop the least load-bearing columns first, keep the destructive control */
+
+/* Once there is room for it, the two lists sit side by side and the bar
+   shows who is in. Below this it is one column and the faces come off,
+   because a phone's bar has the room name to fit first. */
+@media (min-width: 900px) {
+  .console-main {
+    padding: 22px 28px 52px;
+  }
+  .console-bar {
+    padding: 12px 28px;
+  }
+  .console-faces {
+    display: flex;
+  }
+  .console-cols {
+    grid-template-columns: minmax(0, 1fr) 330px;
+  }
+}
+@media (max-width: 760px) {
   .queue-row {
     grid-template-columns: 22px 50px minmax(0, 1fr) 46px 32px;
   }
-  .queue-col-by,
-  .queue-col-state {
+  .queue-col-by {
     display: none;
   }
+  .stage-invite-row {
+    gap: 14px;
+  }
+  .stage-key {
+    flex: 1;
+    justify-content: center;
+    padding: 14px 12px;
+  }
+  .stage-meter {
+    order: 3;
+    width: 100%;
+    flex-basis: 100%;
+  }
 }
-@media (max-width: 620px) {
+@media (max-width: 520px) {
   .queue-row {
     grid-template-columns: 22px 44px minmax(0, 1fr) 32px;
   }
   .queue-col-dur {
     display: none;
   }
-}
-
-/* Small-screen host fallback: the rail hides, so surface code + settings. */
-.host-topbar {
-  display: none;
-}
-@media (max-width: 760px) {
-  .host-topbar {
-    display: flex;
-    position: sticky;
-    top: 0;
-    z-index: 30;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 16px;
-    background: var(--page);
-    border-bottom: 2px solid var(--ink);
+  .stage-invite-row {
+    flex-direction: column;
+    text-align: center;
   }
-  .console-main {
-    padding: 16px 16px 40px;
+  .stage-invite-sub {
+    display: none;
   }
 }
 
