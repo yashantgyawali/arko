@@ -301,6 +301,32 @@ button:focus-visible {
   transform: scale(0.92);
 }
 
+/* Faces are never quite still. One pixel up, a degree of tilt, over about
+   six seconds: not enough to notice while you read a name, enough that a
+   room of them does not look like a page of stickers. Every face runs the
+   cycle at its own speed and starts part-way through it, so a scoreboard
+   drifts instead of breathing in unison.
+
+   The global reduced-motion rule above turns this off outright. */
+.face-idle {
+  animation: nFaceIdle var(--idle-dur, 6s) ease-in-out var(--idle-delay, 0s) infinite;
+  will-change: transform;
+}
+@keyframes nFaceIdle {
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+  30% {
+    transform: translateY(-1px) rotate(1.1deg);
+  }
+  65% {
+    transform: translateY(0.5px) rotate(-0.9deg);
+  }
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
 /* A small hop every time the face changes, so a tap feels like it landed. */
 .blob-hop {
   animation: nHop 0.32s ease-out;

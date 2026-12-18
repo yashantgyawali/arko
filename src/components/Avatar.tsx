@@ -74,6 +74,22 @@ function svgFor(seed: string): string {
 }
 
 /**
+ * How long this face takes to sway, and how far into that sway it already
+ * is. Both come off the seed, so a face keeps its own rhythm between
+ * renders, and a column of them never falls into step.
+ */
+function idleTiming(seed: string) {
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) % 997;
+  return {
+    "--idle-dur": `${5.5 + (h % 25) * 0.1}s`,
+    // Negative, so every face is already part-way through on the first
+    // frame. Starting them all at zero is what makes a page pulse.
+    "--idle-delay": `${-((h % 59) * 0.1).toFixed(1)}s`,
+  } as React.CSSProperties;
+}
+
+/**
  * Somebody's face.
  *
  * Takes the stored string rather than parsed parts so every call site can
@@ -97,7 +113,8 @@ export function Avatar({
     <span
       role="img"
       aria-label={name}
-      style={{ display: "block", flex: "none", width: size, height: size }}
+      className="face-idle"
+      style={{ display: "block", flex: "none", width: size, height: size, ...idleTiming(seed) }}
       // DiceBear builds this string from a fixed set of shapes and the
       // colours above. Nothing a member typed reaches it: the seed is four
       // numbers, checked here and again by the database.
