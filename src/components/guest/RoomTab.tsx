@@ -1,13 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useRoomContext, type MemberRow } from "@/lib/room-context";
+import { useRoomContext } from "@/lib/room-context";
 import { MIN_LOCK_MEMBERS, roomSize, threshold, type SkipRule } from "@/lib/format";
 import { titleLeader, titlesForRoom } from "@/lib/titles";
 import { TitleIcon, inkFor } from "@/components/TitleIcon";
-import { Avatar } from "@/components/Avatar";
 import { Tally } from "@/components/Tally";
-import { useFlip } from "@/lib/use-flip";
 import { YourSongs } from "@/components/guest/YourSongs";
 import { PowerupShop } from "@/components/guest/PowerupShop";
 
@@ -18,17 +16,6 @@ const MUTED = "var(--brown)";
 export function RoomTab({ onShare, onLeave }: { onShare: () => void; onLeave: () => void }) {
   const { room, members, myMember, queue } = useRoomContext();
   const [shopping, setShopping] = useState(false);
-  // The host never votes or gets scored — showing up in this leaderboard
-  // would read as the host competing in their own room.
-  //
-  // Ranked on everything earned tonight, spent or not. Ranking on the
-  // balance would mean buying a powerup dropped you down the board, which
-  // would turn the shop into a trap and teach people not to open it.
-  const earned = (m: MemberRow) => m.points + m.points_spent;
-  const ranked = members.filter((m) => !m.is_host).sort((a, b) => earned(b) - earned(a));
-  // Overtaking somebody should look like overtaking somebody. Without this
-  // the two rows swap between frames and nobody sees it happen.
-  const rowRef = useFlip(ranked.map((m) => m.id));
   // Two taps to leave: it deletes your member row, so your score goes with it
   // and a mis-tap would be genuinely annoying to undo.
   const [armed, setArmed] = useState(false);
@@ -98,91 +85,44 @@ export function RoomTab({ onShare, onLeave }: { onShare: () => void; onLeave: ()
 
         <YourSongs />
 
-        {/* The host earns nothing and queues nothing, so there is no wallet
-            to open. */}
+        {/* Your score, and the only thing on this screen that is a door.
+            Tapping the number opens the shop. */}
         {myMember && !myMember.is_host && (
-          <button
-            onClick={() => setShopping(true)}
-            className="tap"
-            style={{
-              marginTop: 24,
-              display: "flex",
-              alignItems: "center",
-              gap: 12,
-              width: "100%",
-              textAlign: "left",
-              padding: "12px 14px",
-              borderRadius: "var(--radius-md)",
-              border: "2px solid var(--ink)",
-              background: "var(--beige)",
-              color: "var(--ink)",
-              boxShadow: "5px 5px 0 0 var(--red)",
-              cursor: "pointer",
-            }}
-          >
-            <TitleIcon name="treasure-map" color="var(--red)" size={34} />
-            <span style={{ flex: 1, minWidth: 0 }}>
-              <span style={{ display: "block", fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 19 }}>
+          <div style={{ marginTop: 26, display: "flex", alignItems: "center", gap: 12 }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 22 }}>
                 Your points
-              </span>
-              <span style={{ display: "block", fontSize: 12, color: MUTED }}>
-                Tap to spend them on a powerup
-              </span>
-            </span>
-            <Tally
-              value={myMember.points}
-              style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 26, flex: "none" }}
-            />
-          </button>
-        )}
-
-        <div style={{ marginTop: 28, fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 22 }}>Best taste</div>
-        <div style={{ marginTop: 3, fontSize: 13, color: MUTED }}>You get points for every song the room keeps.</div>
-        <div style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: 8 }}>
-          {ranked.length === 0 && (
-            <div style={{ fontSize: 14, color: MUTED, padding: "4px 2px" }}>Nobody&apos;s queued anything yet.</div>
-          )}
-          {ranked.map((m, i) => {
-            const mine = m.id === myMember?.id;
-            return (
-              <div
-                key={m.id}
-                ref={rowRef(m.id)}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 12,
-                  padding: "10px 12px",
-                  borderRadius: "var(--radius-md)",
-                  border: `1px solid ${mine ? "var(--ink)" : CARD_BORDER}`,
-                  background: mine ? "var(--beige)" : CARD_BG,
-                }}
-              >
-                <div style={{ width: 22, textAlign: "center", fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 15, color: MUTED, flex: "none" }}>
-                  {i + 1}
-                </div>
-                <Avatar avatar={m.avatar} name={m.display_name} size={38} />
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ display: "flex", alignItems: "baseline", gap: 6, minWidth: 0 }}>
-                    <span style={{ fontWeight: 700, fontSize: 15, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                      {m.display_name}
-                    </span>
-                    {mine && (
-                      <span style={{ flex: "none", fontWeight: 600, fontSize: 14, color: MUTED }}>(You)</span>
-                    )}
-                  </div>
-                  <div style={{ fontSize: 12, color: MUTED }}>
-                    {m.songs_kept} song{m.songs_kept === 1 ? "" : "s"} kept
-                  </div>
-                </div>
-                <Tally
-                  value={earned(m)}
-                  style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 19, flex: "none" }}
-                />
               </div>
-            );
-          })}
-        </div>
+              <div style={{ marginTop: 3, fontSize: 13, color: MUTED, textWrap: "pretty" }}>
+                One for every song the room keeps. Tap them to spend them.
+              </div>
+            </div>
+            <button
+              onClick={() => setShopping(true)}
+              className="tap"
+              aria-label={`Spend your ${myMember.points} points on a powerup`}
+              style={{
+                flex: "none",
+                display: "flex",
+                alignItems: "center",
+                gap: 8,
+                padding: "9px 14px",
+                borderRadius: "var(--radius-md)",
+                border: "2px solid var(--ink)",
+                background: "var(--yellow)",
+                color: "var(--ink)",
+                boxShadow: "4px 4px 0 0 var(--ink)",
+                cursor: "pointer",
+              }}
+            >
+              <Tally
+                value={myMember.points}
+                style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 26 }}
+              />
+              <TitleIcon name="treasure-map" color="var(--ink)" size={24} />
+            </button>
+          </div>
+        )}
 
         <div style={{ marginTop: 28, fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 21 }}>
           Titles up for grabs
