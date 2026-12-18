@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Logo } from "@/components/Logo";
+import { BackIn } from "@/components/BackIn";
 import { CodeCells, CodeInput, normalizeCode } from "@/components/CodeCells";
 import { useAnonAuth } from "@/lib/use-anon-auth";
 import { joinRoom } from "@/lib/actions";
@@ -116,6 +117,12 @@ export function JoinForm({ initialCode }: { initialCode: string }) {
       <Logo height={56} />
       <div style={{ marginTop: 14, fontSize: 19, lineHeight: 1.45, maxWidth: 290 }}>
         Everyone votes. The room decides what plays next.
+      </div>
+
+      {/* Someone who already has a room open and came here anyway probably
+          wanted the room, not the form. */}
+      <div style={{ marginTop: 22 }}>
+        <BackIn compact />
       </div>
 
       <div style={{ marginTop: 30, display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12 }}>

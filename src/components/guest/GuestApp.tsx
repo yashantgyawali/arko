@@ -5,6 +5,7 @@ import { useRoomContext } from "@/lib/room-context";
 import { useRouter } from "next/navigation";
 import { clearVerdict, leaveRoom } from "@/lib/actions";
 import { inviteLink, thumb } from "@/lib/format";
+import { forgetRoom } from "@/lib/saved-room";
 import type { Track } from "@/lib/catalog";
 import { NowPlaying } from "@/components/guest/NowPlaying";
 import { AddSong } from "@/components/guest/AddSong";
@@ -31,6 +32,13 @@ export function GuestApp() {
   // someone they were removed when they just tapped Exit would be nonsense.
   const removed = wasMemberRef.current && !myMember && !loading && !leaving;
 
+  // Thrown out: stop offering this room on the way back in. Kept out of the
+  // render branch below, which would be a write in the middle of rendering.
+  const removedCode = removed ? room?.code : null;
+  useEffect(() => {
+    if (removedCode) forgetRoom(removedCode);
+  }, [removedCode]);
+
   useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => setToast(null), 2600);
@@ -54,6 +62,10 @@ export function GuestApp() {
     } catch (err) {
       console.error(err);
     }
+    // Walking out is the one case where arko should stop offering the way
+    // back. Done here rather than on the room row disappearing, because the
+    // host removing someone looks identical from the outside.
+    forgetRoom(room.code);
     router.replace("/");
   };
 

@@ -12,6 +12,7 @@ import { upNextOrder } from "@/lib/derive";
 import { songElapsedS } from "@/lib/format";
 import { supabase } from "@/lib/supabase/client";
 import { useAnonAuth } from "@/lib/use-anon-auth";
+import { forgetRoom, rememberRoom } from "@/lib/saved-room";
 import type { Database } from "@/lib/supabase/database.types";
 
 export type RoomRow = Database["public"]["Tables"]["rooms"]["Row"];
@@ -308,6 +309,22 @@ export function RoomProvider({
   useEffect(() => {
     if (retired) router.replace("/");
   }, [retired, router]);
+
+  // Note the room down on this device, so closing the tab and opening arko
+  // again offers the way back in rather than an empty code box. Every route
+  // into a room goes through here — joining, hosting, claiming a handover —
+  // so this one line covers all of them. A room that has closed, or one this
+  // device cannot open, is struck off the same way.
+  const myMemberId = myMember?.id ?? null;
+  useEffect(() => {
+    if (!room) return;
+    if (retired || notFound) {
+      forgetRoom(room.code);
+      return;
+    }
+    if (!myMemberId) return; // removed from the room, or never a member of it
+    rememberRoom({ code: room.code, name: room.name, isHost: room.host_id === userId });
+  }, [room, retired, notFound, myMemberId, userId]);
 
   const value: RoomContextValue = {
     loading,
