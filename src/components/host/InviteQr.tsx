@@ -112,7 +112,7 @@ export function InviteQr({ code, size = 116 }: { code: string; size?: number }) 
             position: "fixed",
             inset: 0,
             zIndex: 1000,
-            background: "var(--beige)",
+            background: "var(--page)",
             display: "flex",
             flexDirection: "column",
             alignItems: "center",

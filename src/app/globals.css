@@ -659,10 +659,21 @@ input[type="checkbox"] {
   white-space: nowrap;
 }
 .console-faces {
-  display: none;
+  display: flex;
   align-items: center;
-  padding-left: 8px;
-  flex: none;
+  padding: 3px 10px 3px 11px;
+  margin-right: 2px;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+.console-faces:hover,
+.console-faces:focus-visible {
+  background: var(--beige);
+  border-color: var(--ink);
 }
 .console-count {
   margin-left: 8px;
@@ -1057,8 +1068,32 @@ input[type="checkbox"] {
 /* A light string along the top edge. Painted as one element's background
    rather than a row of divs so the bulbs stay 20px apart on a phone and on a
    projector, instead of stretching to fit. */
+/* On pages where the window itself scrolls, the string is nailed to the
+   top of the document and leaves with it. The guest screens scroll an inner
+   pane instead, so there the garland is drawn on that pane (below) and this
+   one steps out of the way. */
+body:has(.guest-shell) .lights {
+  display: none;
+}
+[data-season="christmas"] .pane-scroll::before {
+  content: "";
+  display: block;
+  /* Hanging past both edges, so the sway never pulls an end into view. */
+  margin: 0 -4%;
+  height: 26px;
+  pointer-events: none;
+  background-image: url("/lights.svg");
+  background-size: 290px 26px;
+  background-repeat: repeat-x;
+  transform-origin: 50% 0;
+  animation: nSway 11s ease-in-out infinite;
+}
+/* The lyrics pane is a sheet over the video, not a page under a garland. */
+[data-season="christmas"] .lyrics-pane::before {
+  display: none;
+}
 .lights {
-  position: fixed;
+  position: absolute;
   top: 0;
   /* Hanging past both edges, so the sway below never pulls an end of the
      string into view. */
@@ -1242,27 +1277,17 @@ input[type="checkbox"] {
   left: 0;
   right: 0;
   bottom: 0;
-  /* as deep as the bottom of the labels, and no deeper */
-  height: 15px;
+  /* Deep at its peaks and nearly bare in the gaps. The ceiling is set by
+     the bottom of the labels: the drift reaches them and stops. */
+  height: 16px;
   pointer-events: none;
-  background:
-    radial-gradient(19px 9px at 27px 100%, #fff 0 99.5%, transparent 100%),
-    radial-gradient(26px 7px at 71px 100%, #fff 0 99.5%, transparent 100%),
-    linear-gradient(#fff 0 0);
-  /* Three repeats, no two the same width, so the humps never line up into a
-     pattern you can count. */
-  background-size:
-    97px 9px,
-    139px 7px,
-    100% 8px;
-  background-position:
-    0 calc(100% - 7px),
-    0 calc(100% - 7px),
-    0 100%;
+  /* Drawn: public/snow-ledge.svg is an uneven drift, deep in places and
+     nearly bare in others, instead of a row of identical scallops. The tile
+     is wide, so the repeat is not something you can count. */
+  background-image: url("/snow-ledge.svg");
+  background-size: 600px 16px;
   background-repeat: repeat-x;
-  /* Revealed from the floor up by clipping rather than grown by height, so
-     nothing in the bar is laid out twice. */
-  clip-path: inset(100% 0 0 0);
+  background-position: bottom left;
   animation: nLedge 180s ease-in-out infinite;
 }
 @keyframes nLedge {
@@ -1311,7 +1336,8 @@ input[type="checkbox"] {
   }
   .lights,
   .lights::before,
-  .lights::after {
+  .lights::after,
+  .pane-scroll::before {
     animation: none;
     opacity: 0.5;
   }

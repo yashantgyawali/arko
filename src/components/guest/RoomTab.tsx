@@ -42,7 +42,7 @@ export function RoomTab({ onShare, onLeave }: { onShare: () => void; onLeave: ()
   if (!room) return null;
 
   return (
-    <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", background: "var(--beige)", color: "var(--ink)", animation: "nFade 300ms ease" }}>
+    <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", background: "var(--page)", color: "var(--ink)", animation: "nFade 300ms ease" }}>
       <div className="pane-scroll" style={{ padding: "22px 16px 40px" }}>
         <div style={{ fontFamily: "var(--font-hand)", fontSize: 21, color: "var(--red)" }}>you&apos;re in</div>
         <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 32, lineHeight: 1.1, letterSpacing: "-0.03em" }}>
@@ -118,7 +118,14 @@ export function RoomTab({ onShare, onLeave }: { onShare: () => void; onLeave: ()
                 </div>
                 <Avatar avatar={m.avatar} name={m.display_name} size={38} />
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontWeight: 700, fontSize: 15 }}>{mine ? "You" : m.display_name}</div>
+                  <div style={{ display: "flex", alignItems: "baseline", gap: 6, minWidth: 0 }}>
+                    <span style={{ fontWeight: 700, fontSize: 15, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                      {m.display_name}
+                    </span>
+                    {mine && (
+                      <span style={{ flex: "none", fontWeight: 600, fontSize: 14, color: MUTED }}>(You)</span>
+                    )}
+                  </div>
                   <div style={{ fontSize: 12, color: MUTED }}>
                     {m.songs_kept} song{m.songs_kept === 1 ? "" : "s"} kept
                   </div>

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useRoomContext } from "@/lib/room-context";
+import { useRoomContext, type MemberRow, type RoomRow } from "@/lib/room-context";
 import {
   MAX_ROOM_NAME,
   cancelHostHandoff,
@@ -13,6 +13,7 @@ import {
   markPlaybackStarted,
   pausePlayback,
   removeFromQueue,
+  removeMember,
   resumePlayback,
   updateRoomSettings,
 } from "@/lib/actions";
@@ -30,6 +31,7 @@ export function HostConsole() {
   const { loading, notFound, authError, userId, room, members, votes, queue, nowPlaying, queued, elapsedS, isPaused } =
     useRoomContext();
   const [showSettings, setShowSettings] = useState(false);
+  const [showMembers, setShowMembers] = useState(false);
   const [playbackError, setPlaybackError] = useState<string | null>(null);
   const [copied, setCopied] = useState<"link" | null>(null);
   const lastLoadedRef = useRef<string | null>(null);
@@ -177,14 +179,19 @@ export function HostConsole() {
         <div className="console-bar-name">{room.name}</div>
 
         {members.length > 0 && (
-          <div className="console-faces">
+          <button
+            onClick={() => setShowMembers(true)}
+            className="console-faces"
+            aria-label={`${total} in the room. Open the list.`}
+            title="Who's in the room"
+          >
             {members.slice(0, 5).map((m) => (
-              <div key={m.id} style={{ marginLeft: -8 }}>
+              <span key={m.id} style={{ marginLeft: -8, display: "block" }}>
                 <Avatar avatar={m.avatar} name={m.display_name} size={30} />
-              </div>
+              </span>
             ))}
             <span className="console-count">{total}</span>
-          </div>
+          </button>
         )}
 
         <button onClick={copyInvite} className="console-code" title="Copy the invite link">
@@ -430,6 +437,8 @@ export function HostConsole() {
           </aside>
         </div>
       </main>
+
+      {showMembers && <RoomMembers room={room} members={members} onClose={() => setShowMembers(false)} />}
 
       {showSettings && (
         <SettingsPanel
@@ -692,4 +701,115 @@ function youtubeErrorReason(code: number): string {
   if (code === 100) return "That video is private or was removed.";
   if (code === 2) return "That video ID isn't valid.";
   return "That video hit an error on YouTube's end.";
+}
+
+/**
+ * The anonymous, no-login design means the same person can end up as two
+ * distinct members if they join from more than one device or browser, or a
+ * stray test session lingers. There is no account identity to dedupe
+ * against, so the host gets a manual way to clean that up.
+ *
+ * It lives behind the faces in the bar rather than in a panel on the main
+ * screen: who is in the room is something a host glances at, and removing
+ * somebody is something they do once a night at most.
+ */
+function RoomMembers({ room, members, onClose }: { room: RoomRow; members: MemberRow[]; onClose: () => void }) {
+  const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  // Removing somebody is not undoable, so the button asks first, and the
+  // question expires rather than sitting there armed.
+  useEffect(() => {
+    if (!confirmId) return;
+    const t = setTimeout(() => setConfirmId(null), 3000);
+    return () => clearTimeout(t);
+  }, [confirmId]);
+
+  async function confirmRemove(member: MemberRow) {
+    setBusyId(member.id);
+    setError(null);
+    try {
+      await removeMember(room.id, member.id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Couldn't remove that person.");
+    } finally {
+      setBusyId(null);
+      setConfirmId(null);
+    }
+  }
+
+  return (
+    <div
+      onClick={onClose}
+      style={{ position: "fixed", inset: 0, zIndex: 60, background: "rgba(19,13,1,.5)", display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="card-thick"
+        style={{ padding: 24, width: "100%", maxWidth: 400, maxHeight: "80vh", overflowY: "auto", boxShadow: "8px 8px 0 0 var(--yellow)" }}
+      >
+        <div style={{ display: "flex", alignItems: "baseline", gap: 10 }}>
+          <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 22, flex: 1 }}>In the room</div>
+          <button onClick={onClose} className="btn" style={{ flex: "none", padding: "6px 14px", fontSize: 13 }}>
+            Done
+          </button>
+        </div>
+        <div style={{ marginTop: 4, fontSize: 13, color: "var(--brown)" }}>
+          {members.length === 1 ? "Just you so far." : `${members.length} people, you included.`}
+        </div>
+
+        {error && (
+          <div role="alert" style={{ marginTop: 10, fontSize: 13, fontWeight: 700, color: "var(--red)" }}>
+            {error}
+          </div>
+        )}
+
+        <div style={{ marginTop: 16, display: "flex", flexDirection: "column", gap: 12 }}>
+          {members.map((m) => {
+            const confirming = confirmId === m.id;
+            return (
+              <div key={m.id} style={{ display: "flex", alignItems: "center", gap: 11 }}>
+                <Avatar avatar={m.avatar} name={m.display_name} size={34} />
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: 15, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    {m.display_name}
+                    {m.is_host && (
+                      <span className="arko-tag" style={{ marginLeft: 8, padding: "1px 8px", fontSize: 11 }}>
+                        host
+                      </span>
+                    )}
+                  </div>
+                  <div style={{ fontSize: 12, color: "var(--brown)" }}>
+                    {m.songs_added === 1 ? "1 song added" : `${m.songs_added} songs added`}
+                  </div>
+                </div>
+                {!m.is_host &&
+                  (confirming ? (
+                    <button
+                      onClick={() => confirmRemove(m)}
+                      disabled={busyId === m.id}
+                      className="btn"
+                      style={{ flex: "none", padding: "7px 13px", fontSize: 12, background: "var(--red)", color: "var(--paper)" }}
+                    >
+                      {busyId === m.id ? "Removing…" : "Sure?"}
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => setConfirmId(m.id)}
+                      aria-label={`Remove ${m.display_name} from the room`}
+                      title="Remove from the room"
+                      className="icon-remove"
+                      style={{ flex: "none", width: 30, height: 30, fontSize: 15, lineHeight: 1 }}
+                    >
+                      ×
+                    </button>
+                  ))}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
 }

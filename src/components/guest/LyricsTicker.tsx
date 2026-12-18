@@ -42,7 +42,7 @@ export function LyricsTicker() {
           LYRICS · NOT TIMED
         </div>
         <div
-          className="pane-scroll"
+          className="pane-scroll lyrics-pane"
           style={{
             maxHeight: 62,
             overflowY: "auto",
