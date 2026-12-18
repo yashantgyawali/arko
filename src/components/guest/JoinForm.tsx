@@ -9,7 +9,7 @@ import { useAnonAuth } from "@/lib/use-anon-auth";
 import { joinRoom } from "@/lib/actions";
 import { getSavedName, saveName } from "@/lib/saved-name";
 import { getSavedAvatar, saveAvatar } from "@/lib/saved-avatar";
-import { AvatarPicker } from "@/components/AvatarPicker";
+import { AvatarStamp } from "@/components/AvatarStamp";
 import { DEFAULT_AVATAR, formatAvatar, randomAvatar, type Avatar } from "@/lib/avatar";
 
 function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
@@ -167,27 +167,24 @@ export function JoinForm({ initialCode }: { initialCode: string }) {
         )}
       </div>
 
-      <div style={{ marginTop: 24, fontWeight: 700, fontSize: 14 }}>You</div>
-      <div style={{ marginTop: 8 }}>
-        <AvatarPicker value={avatar} onChange={setAvatar} name={name} />
-      </div>
-
-      <label htmlFor="join-name" style={{ marginTop: 16, fontWeight: 700, fontSize: 14 }}>
+      <label htmlFor="join-name" style={{ marginTop: 24, fontWeight: 700, fontSize: 14 }}>
         Your name
       </label>
-      <input
-        id="join-name"
-        className="field"
-        value={name}
-        autoFocus={codeFromLink}
-        enterKeyHint="go"
-        autoComplete="nickname"
-        maxLength={24}
-        onChange={(e) => setName(e.target.value)}
-        placeholder="what should the room call you"
-        style={{ marginTop: 8 }}
-        onKeyDown={(e) => e.key === "Enter" && doJoin()}
-      />
+      {/* The face is part of the field, not a step before it. */}
+      <div className="name-field" style={{ marginTop: 8 }}>
+        <AvatarStamp value={avatar} onChange={setAvatar} name={name} />
+        <input
+          id="join-name"
+          value={name}
+          autoFocus={codeFromLink}
+          enterKeyHint="go"
+          autoComplete="nickname"
+          maxLength={24}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="what should the room call you"
+          onKeyDown={(e) => e.key === "Enter" && doJoin()}
+        />
+      </div>
 
       {(error || authError) && (
         <div role="alert" style={{ marginTop: 14, fontSize: 14, color: "var(--red)", fontWeight: 700 }}>

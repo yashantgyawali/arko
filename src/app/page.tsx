@@ -88,7 +88,7 @@ const QUESTIONS = [
   },
   {
     q: "Why is the button called Nein?",
-    a: "It comes from a joke about the number nine that nobody can explain. The whole story is further up this page.",
+    a: "It was our word for a hard no, years before any of this was an app. The whole story is further up this page.",
   },
 ];
 
@@ -216,12 +216,13 @@ export default function LandingPage() {
             </p>
             <p style={{ ...BODY, margin: 0 }}>
               That is where arko started. We talked about building it on that drive. None of us
-              could build anything yet. It was six years ago, or maybe nine. So here we are.
+              could build anything yet. It was six or seven years ago. So here we are.
             </p>
             <p style={{ ...BODY, margin: 0 }}>
-              Back then we said <strong>nine</strong> all the time. It was the joke. Nobody
-              remembers why, and nobody could explain it to you now. The button that votes a song
-              off is called Nein, and that is where it comes from.
+              Back then we said <strong>nein</strong> all the time. It was how you said no when
+              you really meant it. Nobody remembers how it started and nobody could explain it to
+              you now. The button that votes a song off is called Nein, and that is where it
+              comes from.
             </p>
           </div>
         </div>

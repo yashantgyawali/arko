@@ -7,91 +7,137 @@ import {
 } from "@/lib/avatar";
 
 const INK = "#130d01";
+const WHITE = "#fdf8f0";
+const YELLOW = "#f3b952";
 
 /**
- * Eyes and mouths, drawn on a 64 box with the head between y=16 and y=58,
- * leaving the top right corner clear for whatever they brought with them.
- * Plain shapes rather than artwork: these are stamped at 26px in a scoreboard
- * row as often as they are at 120px in the picker, and anything finer than
- * this turns to mud at the small end.
+ * The blob.
+ *
+ * A lopsided drip: a rounded top that melts down into four uneven feet,
+ * drawn once and shared by every face in the app. The shape is what makes forty different avatars
+ * look like one family rather than forty clip-art heads: change the colour,
+ * the eyes, the mouth and what it is holding, and it is still obviously the
+ * same creature.
+ */
+const BLOB =
+  "M32 8 C19 8 11 18 10 30 C9 36 6 40 5 46 C4 51 9 54 14 51 " +
+  "C18 48 22 51 25 54 C28 57 33 56 35 52 C37 48 42 48 46 52 " +
+  "C51 57 58 54 58 47 C58 40 55 36 54 30 C53 18 45 8 32 8 Z";
+
+/** The sheen on its left shoulder, same two strokes every time. */
+function Shine() {
+  return (
+    <g stroke="rgba(255,255,255,0.34)" strokeWidth="2.6" strokeLinecap="round">
+      <path d="M14 46l4-4" />
+      <path d="M16 51l5-5" />
+    </g>
+  );
+}
+
+/**
+ * Eyes, drawn big and slightly mismatched. Plain shapes rather than artwork:
+ * these are stamped at 26px in a scoreboard row as often as they are at
+ * 120px in the picker, and anything finer turns to mud at the small end.
  */
 function Eyes({ i }: { i: number }) {
-  const stroke = { stroke: INK, strokeWidth: 3, fill: "none", strokeLinecap: "round" as const };
+  const line = { stroke: INK, strokeWidth: 3, fill: "none", strokeLinecap: "round" as const };
   switch (i) {
     case 1: // happy
       return (
-        <g {...stroke}>
-          <path d="M19 36q5-7 10 0" />
-          <path d="M35 36q5-7 10 0" />
+        <g {...line}>
+          <path d="M18 33q5-8 10 0" />
+          <path d="M36 33q5-8 10 0" />
         </g>
       );
-    case 2: // wide
+    case 2: // beady
       return (
-        <g>
-          <circle cx="24" cy="34" r="6" fill="#fff" stroke={INK} strokeWidth="2.5" />
-          <circle cx="40" cy="34" r="6" fill="#fff" stroke={INK} strokeWidth="2.5" />
-          <circle cx="25" cy="35" r="2.6" fill={INK} />
-          <circle cx="41" cy="35" r="2.6" fill={INK} />
+        <g fill={INK}>
+          <circle cx="25" cy="32" r="3.6" />
+          <circle cx="41" cy="32" r="3.6" />
         </g>
       );
     case 3: // sleepy
       return (
-        <g {...stroke}>
-          <path d="M19 34h10" />
-          <path d="M35 34h10" />
+        <g {...line}>
+          <path d="M19 32h10" />
+          <path d="M37 32h10" />
         </g>
       );
     case 4: // wink
       return (
         <g>
-          <circle cx="24" cy="34" r="3.4" fill={INK} />
-          <path d="M35 35q5-6 10 0" {...stroke} />
+          <ellipse cx="25" cy="31" rx="6.4" ry="7.2" fill={WHITE} stroke={INK} strokeWidth="2.6" />
+          <circle cx="26.5" cy="33" r="3.1" fill={INK} />
+          <path d="M37 33q5-8 10 0" {...line} />
         </g>
       );
     case 5: // shades
       return (
-        <g fill={INK}>
-          <rect x="15" y="28" width="15" height="11" rx="3" />
-          <rect x="34" y="28" width="15" height="11" rx="3" />
-          <rect x="29" y="31" width="6" height="3" />
+        <g>
+          <rect x="14" y="25" width="16" height="12" rx="4" fill={INK} />
+          <rect x="34" y="25" width="16" height="12" rx="4" fill={INK} />
+          <rect x="29" y="28" width="6" height="3" fill={INK} />
         </g>
       );
-    default: // dots
+    default: // googly, and a little crossed
       return (
-        <g fill={INK}>
-          <circle cx="24" cy="34" r="3.6" />
-          <circle cx="40" cy="34" r="3.6" />
+        <g>
+          <ellipse cx="24" cy="30" rx="7.2" ry="8" fill={WHITE} stroke={INK} strokeWidth="2.6" />
+          <ellipse cx="41" cy="32" rx="6.4" ry="7.2" fill={WHITE} stroke={INK} strokeWidth="2.6" />
+          <circle cx="26.5" cy="32" r="3.3" fill={INK} />
+          <circle cx="43" cy="34" r="2.9" fill={INK} />
         </g>
       );
   }
 }
 
 function Mouth({ i }: { i: number }) {
-  const stroke = { stroke: INK, strokeWidth: 3, fill: "none", strokeLinecap: "round" as const };
+  const line = { stroke: INK, strokeWidth: 3, fill: "none", strokeLinecap: "round" as const };
   switch (i) {
-    case 1: // flat
-      return <path d="M26 47h12" {...stroke} />;
-    case 2: // open
-      return <ellipse cx="32" cy="47" rx="6" ry="5" fill={INK} />;
+    case 1: // smile
+      return <path d="M26 43q6 7 12 0" {...line} />;
+    case 2: // flat
+      return <path d="M27 44h10" {...line} />;
     case 3: // grin
       return (
         <g>
-          <path d="M22 44h20a10 10 0 0 1-20 0z" fill={INK} />
-          <path d="M24 45.5h16" stroke="#fff" strokeWidth="2" />
+          <path d="M24 41h16a8 8 0 0 1-16 0z" fill={INK} />
+          <path d="M26 42.5h12" stroke={WHITE} strokeWidth="2" />
         </g>
       );
     case 4: // squiggle
-      return <path d="M23 47q4.5-5 9 0t9 0" {...stroke} />;
+      return <path d="M25 44q4-5 8 0t8 0" {...line} />;
     case 5: // singing
       return (
         <g>
-          <ellipse cx="32" cy="47" rx="5" ry="6.5" fill={INK} />
-          <ellipse cx="32" cy="50" rx="3" ry="2.6" fill="#f16147" />
+          <ellipse cx="32" cy="43" rx="4.6" ry="6.4" fill={INK} />
+          <ellipse cx="32" cy="46.4" rx="2.8" ry="2.4" fill="#f16147" />
         </g>
       );
-    default: // smile
-      return <path d="M24 45q8 8 16 0" {...stroke} />;
+    default: // the open "oh"
+      return <ellipse cx="32" cy="43" rx="6" ry="5.2" fill={INK} />;
   }
+}
+
+/**
+ * Worn, not carried. Headphones are the one thing in the list that belongs on
+ * a head rather than in a hand, and they are what the blob was wearing the
+ * first time anybody drew it.
+ */
+function Headphones() {
+  return (
+    <g>
+      <path
+        d="M7 38a25 25 0 0 1 50 0"
+        fill="none"
+        stroke={INK}
+        strokeWidth="3.4"
+        strokeLinecap="round"
+      />
+      <rect x="1" y="30" width="11" height="17" rx="5.5" fill={YELLOW} stroke={INK} strokeWidth="3" />
+      <rect x="52" y="30" width="11" height="17" rx="5.5" fill={YELLOW} stroke={INK} strokeWidth="3" />
+    </g>
+  );
 }
 
 /**
@@ -115,6 +161,9 @@ export function Avatar({
 }) {
   const parts: AvatarParts = parseAvatar(avatar) ?? avatarFromName(name);
   const prop = AVATAR_PROPS[parts.prop];
+  const wearing = showProp && prop === "headphones";
+  const holding = showProp && !!prop && !wearing && size >= 32;
+
   return (
     <svg
       width={size}
@@ -124,25 +173,17 @@ export function Avatar({
       aria-label={name}
       style={{ flex: "none", display: "block" }}
     >
-      <rect
-        x="9"
-        y="16"
-        width="46"
-        height="42"
-        rx="14"
-        fill={AVATAR_COLORS[parts.color]}
-        stroke={INK}
-        strokeWidth="3"
-      />
+      {wearing && <Headphones />}
+      <path d={BLOB} fill={AVATAR_COLORS[parts.color]} stroke={INK} strokeWidth="3.4" strokeLinejoin="round" />
+      <Shine />
       <Eyes i={parts.eyes} />
       <Mouth i={parts.mouth} />
-      {/* Whatever they brought, tucked over one shoulder. Dropped at small
-          sizes, where it is a smudge that only makes the face harder to read. */}
-      {showProp && prop && size >= 32 && (
+      {/* Everything else is carried, tucked over one shoulder. Dropped at
+          small sizes, where it is a smudge that only makes the face harder
+          to read. */}
+      {holding && (
         <g transform="rotate(10 48 13)" color={INK}>
-          {/* A nested viewport rather than width and height on the <use>
-              itself, which a symbol does not always honour. */}
-          <svg x="36" y="2" width="24" height="24" viewBox="0 0 512 512">
+          <svg x="38" y="1" width="24" height="24" viewBox="0 0 512 512">
             <use href={`#${prop}`} />
           </svg>
         </g>

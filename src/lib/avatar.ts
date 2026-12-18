@@ -8,14 +8,14 @@
  */
 
 export const AVATAR_COLORS = [
-  "#f16147", // red
-  "#c8820f", // amber
-  "#2f6b4f", // holly
-  "#3d6fa8", // denim
-  "#8a4f9e", // plum
-  "#0f8a8a", // teal
-  "#e0789b", // bubblegum
-  "#f3b952", // the brand yellow
+  "#f4513c", // tomato
+  "#ff8a3d", // orange
+  "#ffd02e", // yellow
+  "#8fd130", // lime
+  "#2fd0c5", // turquoise
+  "#37a8f0", // sky
+  "#a05cf7", // grape, the colour the blob was first drawn in
+  "#ff6fae", // bubblegum
 ];
 
 export const EYES_COUNT = 6;
@@ -41,11 +41,13 @@ export const AVATAR_PROPS = [
 export type Avatar = { color: number; eyes: number; mouth: number; prop: number };
 
 /**
- * What the server renders before the browser has had its say. Fixed, not
- * random: a face rolled during server rendering and rolled again on the
+ * The mascot: a grape blob in headphones with its mouth open.
+ *
+ * Also what the server renders before the browser has had its say. Fixed,
+ * not random: a face rolled during server rendering and rolled again on the
  * client is two different faces, and React calls that a broken page.
  */
-export const DEFAULT_AVATAR: Avatar = { color: 0, eyes: 0, mouth: 0, prop: 0 };
+export const DEFAULT_AVATAR: Avatar = { color: 6, eyes: 0, mouth: 0, prop: 1 };
 export type AvatarSlot = keyof Avatar;
 
 export const SLOT_COUNTS: Record<AvatarSlot, number> = {

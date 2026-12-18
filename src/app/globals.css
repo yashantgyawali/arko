@@ -238,27 +238,91 @@ button:focus-visible {
 /* ---------- avatar ---------- */
 /* The arrows either side of the avatar picker. Big enough to hit with a
    thumb without looking, which is how they get used. */
-.arrow-btn {
-  width: 42px;
-  height: 42px;
+/* ---------- the avatar picker ---------- */
+/* The name field, with a face living inside it. */
+.name-field {
   display: flex;
   align-items: center;
-  justify-content: center;
-  font-family: var(--font-display);
-  font-size: 26px;
-  font-weight: 800;
-  line-height: 1;
+  gap: 10px;
+  padding: 8px 14px 8px 10px;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-md);
+}
+.name-field:focus-within {
+  box-shadow: var(--shadow-yellow);
+}
+.name-field input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  font-family: var(--font-body);
+  font-size: 18px;
   color: var(--ink);
-  background: var(--beige);
-  border: 2px solid var(--ink);
-  border-radius: var(--radius-sm);
+  background: none;
+  border: 0;
+  outline: none;
+}
+
+.stamp {
+  position: relative;
+  flex: none;
+  display: block;
+  padding: 0;
+  background: none;
+  border: 0;
   cursor: pointer;
 }
-.arrow-btn:hover {
+.stamp:hover {
+  transform: rotate(-6deg);
+}
+/* An arrow in the corner, so the face reads as something you can tap. */
+.stamp-next {
+  position: absolute;
+  right: -6px;
+  bottom: -5px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  color: var(--ink);
+  background: var(--yellow);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+
+.shuffle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  font-family: var(--font-hand);
+  font-size: 19px;
+  line-height: 1;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-red);
+  cursor: pointer;
+}
+.shuffle:hover {
   background: var(--yellow);
 }
-.arrow-btn:active {
-  transform: translateY(1px);
+.shuffle:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 0 var(--red);
+}
+
+/* A small hop every time the face changes, so a tap feels like it landed. */
+.blob-hop {
+  animation: nHop 0.32s ease-out;
+}
+@keyframes nHop {
+  0% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-7px) scale(1.06, 0.95); }
+  70% { transform: translateY(0) scale(0.97, 1.03); }
+  100% { transform: translateY(0) scale(1); }
 }
 
 /* ---------- misc ---------- */
