@@ -14,18 +14,27 @@ import { avatarFromName, parseAvatar } from "@/lib/avatar";
  * CC BY 4.0, credited in the footer on the landing page.
  */
 /**
- * The colours a face sits on. arko's own palette, every one of them light
- * enough that black line work reads on top.
+ * The colours a face sits on.
+ *
+ * All of them tinted rather than saturated, on purpose. These sets are black
+ * line work and nothing else: no fills, no outlines of their own, so the
+ * colour behind a face is the only thing a nose or a pair of glasses has to
+ * stand out against. Every one of these clears ten to one against the ink,
+ * where the old saturated set got as low as five.
+ *
+ * They also have to stay off the page itself, which is beige, or a circle
+ * disappears into the background. That is the other end of the squeeze, and
+ * it is why none of them goes paler than this.
  */
 const BACKGROUNDS = [
-  "f4513c", // tomato
-  "ff8a3d", // orange
-  "ffd02e", // yellow
-  "8fd130", // lime
-  "2fd0c5", // turquoise
-  "37a8f0", // sky
-  "a05cf7", // grape
-  "ff6fae", // bubblegum
+  "ffb3a7", // blush
+  "ffc98a", // apricot
+  "fad04b", // butter
+  "c2e35f", // lime
+  "8ce3d8", // mint
+  "a6d4f7", // sky
+  "cfb2fa", // lilac
+  "ffb5d6", // candy
 ];
 
 /**
