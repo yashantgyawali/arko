@@ -261,7 +261,7 @@ export function HostConsole() {
             title="Who's in the room"
           >
             {members.slice(0, 5).map((m) => (
-              <span key={m.id} style={{ marginLeft: -8, display: "block" }}>
+              <span key={m.id} className="console-face">
                 <Avatar avatar={m.avatar} name={m.display_name} size={30} />
               </span>
             ))}
@@ -286,7 +286,7 @@ export function HostConsole() {
         </button>
         <button
           onClick={togglePresent}
-          className="console-gear"
+          className="console-gear console-present"
           aria-label={presenting ? "Leave present mode" : "Present on the big screen"}
           title={presenting ? "Leave present mode" : "Present on the big screen"}
         >

@@ -57,7 +57,9 @@ export function Seasonal() {
 
   return (
     <>
-      <div className="lights" aria-hidden="true" />
+      <div className="lights-rail" aria-hidden="true">
+        <div className="lights" />
+      </div>
       <div className="snow" aria-hidden="true">
         {FLAKES.map((f, i) => (
           <span
