@@ -185,7 +185,7 @@ export default function LandingPage() {
       </section>
 
       <section style={SECTION} id="how-it-works">
-        <h2 style={H2}>How arko works</h2>
+        <h2 style={H2}>How arko gana works</h2>
         <p style={HAND}>three steps, and one of them is typing your name</p>
         <ol style={{ listStyle: "none", padding: 0, margin: "22px 0 0", display: "flex", flexDirection: "column", gap: 18 }}>
           {STEPS.map((step, i) => (
