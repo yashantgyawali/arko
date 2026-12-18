@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="14" viewBox="0 0 180 14" fill="none">
+  <!-- The shape the progress bar is cut out of. A straight rule told you
+       nothing a number could not; this is a pen stroke that wanders, so the
+       played part of a song reads as a line somebody drew across the screen.
+
+       Used as a CSS mask, so only the alpha matters and the colour is set in
+       the stylesheet: faint for the track, orange for the part already
+       played. 180 wide, starting and ending at y=7 so it meets itself. -->
+  <path d="M0 7 C 12 2.4, 26 11.6, 40 7.4 S 64 1.4, 78 6.6 S 102 12.6, 116 7.1 S 142 1.9, 156 6.9 S 173 8.8, 180 7"
+        stroke="#000" stroke-width="4.4" stroke-linecap="round" />
+</svg>

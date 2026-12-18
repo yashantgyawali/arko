@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useRoomContext, type MemberRow, type RoomRow } from "@/lib/room-context";
+import { useRoomContext, type MemberRow, type QueueItemRow, type RoomRow } from "@/lib/room-context";
 import {
   MAX_ROOM_NAME,
   cancelHostHandoff,
@@ -25,17 +25,71 @@ import { VerdictOverlay } from "@/components/VerdictOverlay";
 import { Logo } from "@/components/Logo";
 import { InviteQr } from "@/components/host/InviteQr";
 import { Avatar } from "@/components/Avatar";
-import { LyricsPanel } from "@/components/host/LyricsPanel";
+import { TitleIcon } from "@/components/TitleIcon";
+import { VoteFlights } from "@/components/host/VoteFlights";
 
 export function HostConsole() {
   const { loading, notFound, authError, userId, room, members, votes, queue, nowPlaying, queued, elapsedS, isPaused } =
     useRoomContext();
   const [showSettings, setShowSettings] = useState(false);
   const [showMembers, setShowMembers] = useState(false);
+  const [presenting, setPresenting] = useState(false);
+  const [showStats, setShowStats] = useState(false);
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const [playbackError, setPlaybackError] = useState<string | null>(null);
   const [copied, setCopied] = useState<"link" | null>(null);
   const lastLoadedRef = useRef<string | null>(null);
   const isHost = !!room && !!userId && room.host_id === userId;
+
+  /**
+   * Present mode pins the stage over the viewport with CSS and asks for
+   * real fullscreen on top of that. It is deliberately that way round: the
+   * fullscreen API is refused in plenty of places, an embedded frame among
+   * them, and a button that silently does nothing is worse than one that
+   * does most of what it promised. The CSS half always works.
+   *
+   * Neither half moves the player's node in the tree, which matters: the
+   * YouTube API rewrote that node into an iframe, and re-parenting it tears
+   * the player down.
+   */
+  const togglePresent = () => {
+    const el = stageRef.current;
+    if (presenting) {
+      setPresenting(false);
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      return;
+    }
+    setPresenting(true);
+    el?.requestFullscreen?.().catch(() => {});
+  };
+
+  // Leaving fullscreen by the browser's own control, rather than by the
+  // button, should take the room off the big screen too.
+  useEffect(() => {
+    const sync = () => {
+      if (!document.fullscreenElement) setPresenting((on) => (on ? false : on));
+    };
+    document.addEventListener("fullscreenchange", sync);
+    return () => document.removeEventListener("fullscreenchange", sync);
+  }, []);
+
+  // Escape is what people reach for, whether or not fullscreen took.
+  useEffect(() => {
+    if (!presenting) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setPresenting(false);
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    };
+    // The page behind must not scroll under a screen nobody is looking past.
+    const had = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", key);
+    return () => {
+      document.body.style.overflow = had;
+      document.removeEventListener("keydown", key);
+    };
+  }, [presenting]);
 
   useEffect(() => {
     if (!copied) return;
@@ -169,7 +223,6 @@ export function HostConsole() {
   // get into the room, so that is what the stage shows. A host opening a
   // fresh room used to be met by four boxes reporting zero.
   const inviting = !nowPlaying;
-  const trivia = played + skipped + neinsTonight > 0;
   const scored = ranked.some((m) => m.points > 0);
 
   return (
@@ -197,6 +250,38 @@ export function HostConsole() {
         <button onClick={copyInvite} className="console-code" title="Copy the invite link">
           <span>{copied === "link" ? "Copied" : room.code}</span>
         </button>
+        <button
+          onClick={() => setShowStats(true)}
+          className="console-gear"
+          aria-label="How the night is going"
+          title="How the night is going"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="3" y="12" width="4.2" height="9" rx="1.4" />
+            <rect x="9.9" y="6" width="4.2" height="15" rx="1.4" />
+            <rect x="16.8" y="9.5" width="4.2" height="11.5" rx="1.4" />
+          </svg>
+        </button>
+        <button
+          onClick={togglePresent}
+          className="console-gear"
+          aria-label={presenting ? "Leave present mode" : "Present on the big screen"}
+          title={presenting ? "Leave present mode" : "Present on the big screen"}
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+            {presenting ? (
+              <>
+                <path d="M9 3v6H3M15 21v-6h6" />
+                <path d="M9 9 3.5 3.5M15 15l5.5 5.5" />
+              </>
+            ) : (
+              <>
+                <path d="M3 9V3h6M21 15v6h-6" />
+                <path d="M3 3l6.5 6.5M21 21l-6.5-6.5" />
+              </>
+            )}
+          </svg>
+        </button>
         <button onClick={() => setShowSettings(true)} className="console-gear" aria-label="Room settings" title="Room settings">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <circle cx="12" cy="12" r="3.2" />
@@ -212,7 +297,9 @@ export function HostConsole() {
           </div>
         )}
 
-        <div className={inviting ? "stage stage-inviting" : "stage"}>
+        <div className="console-deck">
+          <div className="console-left">
+        <div ref={stageRef} className={`stage${inviting ? " stage-inviting" : ""}${presenting ? " stage-present" : ""}`}>
           {/* Always mounted — the YouTube API rewrites this node's DOM itself
               (div becomes an iframe), so React must never unmount/remount it
               or it fights the API's own manipulation and crashes. When
@@ -224,6 +311,118 @@ export function HostConsole() {
               buttons below are the only way to drive this room, because they
               also tell every guest's clock what happened. */}
           <div className="stage-shield" aria-hidden="true" />
+          {nowPlaying && (
+            <>
+              {/* On a wide screen these sit on the hero itself, over a scrim
+                  at the foot of the video. On a phone the stage is barely
+                  two hundred pixels tall, so the same bar is pushed just
+                  below it rather than covering a third of the song. */}
+              <div className="stage-bar">
+                <div className="stage-keys">
+                <button
+                  onClick={() => {
+                    if (needsTap) return resume();
+                    // Pause is written to the room so every guest's clock
+                    // stops with the music, then applied locally.
+                    if (isPaused) {
+                      resumePlayback(room.id, nowPlaying.id).catch(console.error);
+                      play();
+                    } else {
+                      pausePlayback(room.id, nowPlaying.id).catch(console.error);
+                      pause();
+                    }
+                  }}
+                  className="stage-key stage-key-go"
+                  aria-label={needsTap ? "Tap to play" : isPaused ? "Play" : "Pause"}
+                >
+                  {isPaused || needsTap ? (
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>
+                  ) : (
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="5" width="3.6" height="14" rx="1.2" /><rect x="13.4" y="5" width="3.6" height="14" rx="1.2" /></svg>
+                  )}
+                  <span>{needsTap ? "Tap to play" : isPaused ? "Play" : "Pause"}</span>
+                </button>
+                <button
+                  onClick={() => hostSkip(room.id, nowPlaying.id).catch(console.error)}
+                  className="stage-key"
+                  aria-label="Skip this song now"
+                >
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 5.5v13l9-6.5z" /><rect x="15.5" y="5.5" width="3.2" height="13" rx="1.1" /></svg>
+                  <span>Skip</span>
+                </button>
+                </div>
+
+                {/* Under the keys. The played part of the song is a pen
+                    stroke that wanders rather than a rule, with a note
+                    bobbing along at the head of it. */}
+                <div className="stage-track">
+                  <span className="stage-time">{mmss(Math.min(elapsedS, nowPlaying.duration_s))}</span>
+                  <div className="stage-line-wrap">
+                    <div className="stage-line">
+                      <div
+                        className="stage-line-fill"
+                        style={{ width: `${Math.min(100, (elapsedS / nowPlaying.duration_s) * 100)}%` }}
+                      />
+                    </div>
+                    <span
+                      className="stage-head"
+                      aria-hidden="true"
+                      style={{ left: `${Math.min(100, (elapsedS / nowPlaying.duration_s) * 100)}%` }}
+                    >
+                      <TitleIcon name="musical-notes" color="var(--yellow)" size={21} />
+                    </span>
+                  </div>
+                  <span className="stage-time">{mmss(nowPlaying.duration_s)}</span>
+                </div>
+              </div>
+
+              {/* Everything the room needs while the console's own layout is
+                  off the screen: what is playing, how the vote stands, and
+                  the code, so somebody can still join from the sofa. */}
+              {presenting && (
+                <div className="present-chrome">
+                  <div className="present-code">{room.code}</div>
+                  {/* What is coming is the thing people argue about, and the
+                      thing anyone paying to move a song up a slot needs to
+                      see before they spend it. One song, not the queue. */}
+                  {queued[0] && (
+                    <div className="present-next">
+                      <div className="present-next-label">up next</div>
+                      <div className="present-next-title">{queued[0].title}</div>
+                      <div className="present-next-by">
+                        {queued[0].artist}
+                        <span className="stage-dot">·</span>
+                        {members.find((m) => m.id === queued[0].added_by)?.display_name ?? "someone"}
+                      </div>
+                    </div>
+                  )}
+                  <div className="present-foot">
+                    <div className="present-song">
+                      <div className="present-title">{nowPlaying.title}</div>
+                      <div className="present-by">
+                        {nowPlaying.artist}
+                        <span className="stage-dot">·</span>
+                        {members.find((m) => m.id === nowPlaying.added_by)?.display_name ?? "someone"} put it on
+                      </div>
+                    </div>
+                    <div className="present-vote">
+                      <VoteMeter
+                        neinPct={(nein / total) * 100}
+                        ahoyPct={(ahoy / total) * 100}
+                        thresholdPct={(th / total) * 100}
+                        compact
+                        showThreshold={false}
+                      />
+                      <div className="present-tally">
+                        {nein} Nein <span>·</span> {ahoy} Ahoy
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+              <VoteFlights votes={votes} members={members} active={presenting} />
+            </>
+          )}
           {inviting && (
             <div className="stage-invite">
               <div className="stage-invite-hand">{total > 0 ? "nothing queued yet" : "waiting for the room"}</div>
@@ -253,62 +452,17 @@ export function HostConsole() {
               {members.find((m) => m.id === nowPlaying.added_by)?.display_name ?? "someone"} put it on
             </div>
 
-            <div className="stage-progress">
-              <div
-                className="stage-progress-fill"
-                style={{ width: `${Math.min(100, (elapsedS / nowPlaying.duration_s) * 100)}%` }}
+            <div className="stage-meter">
+              <VoteMeter
+                neinPct={(nein / total) * 100}
+                ahoyPct={(ahoy / total) * 100}
+                thresholdPct={(th / total) * 100}
+                compact
+                showThreshold={false}
               />
-            </div>
-            <div className="stage-times">
-              <span>{mmss(Math.min(elapsedS, nowPlaying.duration_s))}</span>
-              <span>{mmss(nowPlaying.duration_s)}</span>
-            </div>
-
-            <div className="stage-controls">
-              <button
-                onClick={() => {
-                  if (needsTap) return resume();
-                  // Pause is written to the room so every guest's clock stops
-                  // with the music, then applied locally.
-                  if (isPaused) {
-                    resumePlayback(room.id, nowPlaying.id).catch(console.error);
-                    play();
-                  } else {
-                    pausePlayback(room.id, nowPlaying.id).catch(console.error);
-                    pause();
-                  }
-                }}
-                className="stage-key stage-key-go"
-                aria-label={needsTap ? "Tap to play" : isPaused ? "Play" : "Pause"}
-              >
-                {isPaused || needsTap ? (
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>
-                ) : (
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="5" width="3.6" height="14" rx="1.2" /><rect x="13.4" y="5" width="3.6" height="14" rx="1.2" /></svg>
-                )}
-                <span>{needsTap ? "Tap to play" : isPaused ? "Play" : "Pause"}</span>
-              </button>
-              <button
-                onClick={() => hostSkip(room.id, nowPlaying.id).catch(console.error)}
-                className="stage-key"
-                aria-label="Skip this song now"
-              >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 5.5v13l9-6.5z" /><rect x="15.5" y="5.5" width="3.2" height="13" rx="1.1" /></svg>
-                <span>Skip</span>
-              </button>
-
-              <div className="stage-meter">
-                <VoteMeter
-                  neinPct={(nein / total) * 100}
-                  ahoyPct={(ahoy / total) * 100}
-                  thresholdPct={(th / total) * 100}
-                  compact
-                  showThreshold={false}
-                />
-                <span className="stage-tally">
-                  {nein} Nein · {ahoy} Ahoy
-                </span>
-              </div>
+              <span className="stage-tally">
+                {nein} Nein · {ahoy} Ahoy
+              </span>
             </div>
 
             {needsTap && (
@@ -317,126 +471,77 @@ export function HostConsole() {
               // broken.
               <div className="stage-note">Your browser blocked autoplay. Hit play to start it.</div>
             )}
-
-            <LyricsPanel />
           </div>
         ) : null}
 
-        {trivia && (
-          <p className="console-trivia">
-            {played} played <span>·</span> {skipped} skipped <span>·</span> {neinsTonight} Neins tonight
-          </p>
-        )}
+          </div>
 
-        <div className="console-cols">
-          <section>
-            <div className="console-head">
-              <h2>Up next</h2>
-              {queued.length > 0 && (
-                <span>
-                  {queued.length} song{queued.length === 1 ? "" : "s"} · about{" "}
-                  {Math.max(1, Math.round(queued.reduce((a, q) => a + q.duration_s, 0) / 60))} minutes
-                </span>
-              )}
-            </div>
-            {queued.length === 0 ? (
-              <p className="console-nothing">Nobody has queued anything. The room fills this in.</p>
-            ) : (
-              <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
-                {queued.map((q, i) => {
-                  const by = members.find((m) => m.id === q.added_by);
-                  return (
-                    <div key={q.id} className="hover-row queue-row">
-                      <span style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 15, color: "var(--brown)", textAlign: "right" }}>
-                        {i + 1}
-                      </span>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={q.thumb_url || thumb(q.video_id)} alt="" style={{ width: 50, height: 50, borderRadius: "var(--radius-sm)", objectFit: "cover", border: "1px solid var(--brown)" }} />
-                      <div style={{ minWidth: 0 }}>
-                        <div style={{ fontWeight: 700, fontSize: 15, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{q.title}</div>
-                        <div style={{ fontSize: 13, color: "var(--brown)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{q.artist}</div>
-                      </div>
-                      <div className="queue-col-by">
-                        <Avatar avatar={by?.avatar} name={by?.display_name ?? "?"} size={26} />
-                        <span style={{ fontSize: 13, fontWeight: 600, color: "var(--brown)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                          {by?.display_name ?? "someone"}
-                        </span>
-                      </div>
-                      <span className="queue-col-dur" style={{ fontSize: 13, fontWeight: 600, color: "var(--brown)", fontVariantNumeric: "tabular-nums" }}>
-                        {mmss(q.duration_s)}
-                      </span>
-                      <button
-                        onClick={() => removeFromQueue(room.id, q.id).catch(console.error)}
-                        aria-label={`Remove ${q.title} from the queue`}
-                        title="Remove from queue"
-                        className="icon-remove"
-                        style={{ width: 32, height: 32, fontSize: 15, lineHeight: 1 }}
-                      >
-                        ×
-                      </button>
-                    </div>
-                  );
-                })}
+          <section className="console-queue">
+              <div className="console-head">
+                <h2>Up next</h2>
+                {queued.length > 0 && (
+                  <span>
+                    {queued.length} song{queued.length === 1 ? "" : "s"} · about{" "}
+                    {Math.max(1, Math.round(queued.reduce((a, q) => a + q.duration_s, 0) / 60))} minutes
+                  </span>
+                )}
               </div>
-            )}
-          </section>
-
-          <aside>
-            <div className="console-head">
-              <h2>What the room is doing</h2>
-            </div>
-            {recentActivity.length === 0 ? (
-              <p className="console-nothing">Quiet so far.</p>
-            ) : (
-              <div style={{ display: "flex", flexDirection: "column", gap: 13 }}>
-                {recentActivity.map((q) => {
-                  const by = members.find((m) => m.id === q.added_by);
-                  const verb = q.status === "played" ? "survived" : q.status === "skipped" ? "got voted off" : "queued";
-                  return (
-                    <div key={q.id} style={{ display: "flex", gap: 11, alignItems: "flex-start" }}>
-                      <Avatar avatar={by?.avatar} name={by?.display_name ?? "?"} size={28} />
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontSize: 14, textWrap: "pretty" }}>
-                          {q.status === "queued" ? (
-                            <>
-                              <strong>{by?.display_name ?? "someone"}</strong> queued {q.title}
-                            </>
-                          ) : (
-                            <>
-                              {q.title} <strong>{verb}</strong>
-                            </>
-                          )}
-                        </div>
-                        <div style={{ fontSize: 12, color: "var(--brown)" }}>{relativeTime(q.created_at)}</div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-
-            {scored && (
-              <>
-                <div className="console-head" style={{ marginTop: 26 }}>
-                  <h2>Best taste</h2>
-                </div>
+              {queued.length === 0 ? (
+                <p className="console-nothing">Nobody has queued anything. The room fills this in.</p>
+              ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
-                  {ranked.slice(0, 5).map((m, i) => (
-                    <div key={m.id} style={{ display: "flex", alignItems: "center", gap: 11 }}>
-                      <span style={{ width: 14, fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 13, color: "var(--brown)", flex: "none" }}>{i + 1}</span>
-                      <Avatar avatar={m.avatar} name={m.display_name} size={28} />
-                      <span style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                        {m.display_name}
-                      </span>
-                      <span style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 15, flex: "none" }}>{m.points}</span>
-                    </div>
-                  ))}
+                  {queued.map((q, i) => {
+                    const by = members.find((m) => m.id === q.added_by);
+                    return (
+                      <div key={q.id} className="hover-row queue-row">
+                        <span style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 15, color: "var(--brown)", textAlign: "right" }}>
+                          {i + 1}
+                        </span>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={q.thumb_url || thumb(q.video_id)} alt="" style={{ width: 50, height: 50, borderRadius: "var(--radius-sm)", objectFit: "cover", border: "1px solid var(--brown)" }} />
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontWeight: 700, fontSize: 15, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{q.title}</div>
+                          <div style={{ fontSize: 13, color: "var(--brown)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{q.artist}</div>
+                        </div>
+                        <div className="queue-col-by">
+                          <Avatar avatar={by?.avatar} name={by?.display_name ?? "?"} size={26} />
+                          <span style={{ fontSize: 13, fontWeight: 600, color: "var(--brown)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                            {by?.display_name ?? "someone"}
+                          </span>
+                        </div>
+                        <span className="queue-col-dur" style={{ fontSize: 13, fontWeight: 600, color: "var(--brown)", fontVariantNumeric: "tabular-nums" }}>
+                          {mmss(q.duration_s)}
+                        </span>
+                        <button
+                          onClick={() => removeFromQueue(room.id, q.id).catch(console.error)}
+                          aria-label={`Remove ${q.title} from the queue`}
+                          title="Remove from queue"
+                          className="icon-remove"
+                          style={{ width: 32, height: 32, fontSize: 15, lineHeight: 1 }}
+                        >
+                          ×
+                        </button>
+                      </div>
+                    );
+                  })}
                 </div>
-              </>
-            )}
-          </aside>
+              )}
+          </section>
         </div>
       </main>
+
+      {showStats && (
+        <RoomStats
+          onClose={() => setShowStats(false)}
+          played={played}
+          skipped={skipped}
+          neinsTonight={neinsTonight}
+          members={members}
+          ranked={ranked}
+          recentActivity={recentActivity}
+          scored={scored}
+        />
+      )}
 
       {showMembers && <RoomMembers room={room} members={members} onClose={() => setShowMembers(false)} />}
 
@@ -809,6 +914,113 @@ function RoomMembers({ room, members, onClose }: { room: RoomRow; members: Membe
             );
           })}
         </div>
+      </div>
+    </div>
+  );
+}
+
+
+/**
+ * How the night has gone, behind a button.
+ *
+ * It used to sit on the main screen: a feed of "X queued Y, just now" six
+ * rows deep, next to three counters that read zero for the first half hour.
+ * None of it is what a host is watching, and all of it was pushing the song
+ * and the queue down the page. It is still here for anyone who wants it,
+ * one click away.
+ */
+function RoomStats({
+  onClose,
+  played,
+  skipped,
+  neinsTonight,
+  members,
+  ranked,
+  recentActivity,
+  scored,
+}: {
+  onClose: () => void;
+  played: number;
+  skipped: number;
+  neinsTonight: number;
+  members: MemberRow[];
+  ranked: MemberRow[];
+  recentActivity: QueueItemRow[];
+  scored: boolean;
+}) {
+  return (
+    <div
+      onClick={onClose}
+      style={{ position: "fixed", inset: 0, zIndex: 60, background: "rgba(19,13,1,.5)", display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="card-thick"
+        style={{ padding: 24, width: "100%", maxWidth: 460, maxHeight: "82vh", overflowY: "auto", boxShadow: "8px 8px 0 0 var(--yellow)" }}
+      >
+        <div style={{ display: "flex", alignItems: "baseline", gap: 10 }}>
+          <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 22, flex: 1 }}>How it is going</div>
+          <button onClick={onClose} className="btn" style={{ flex: "none", padding: "6px 14px", fontSize: 13 }}>
+            Done
+          </button>
+        </div>
+
+        <p className="console-trivia" style={{ margin: "10px 0 22px", textAlign: "left" }}>
+          {played} played <span>·</span> {skipped} skipped <span>·</span> {neinsTonight} Neins tonight
+        </p>
+
+                <div className="console-head">
+                  <h2>What the room is doing</h2>
+                </div>
+                {recentActivity.length === 0 ? (
+                  <p className="console-nothing">Quiet so far.</p>
+                ) : (
+                  <div style={{ display: "flex", flexDirection: "column", gap: 13 }}>
+                    {recentActivity.map((q) => {
+                      const by = members.find((m) => m.id === q.added_by);
+                      const verb = q.status === "played" ? "survived" : q.status === "skipped" ? "got voted off" : "queued";
+                      return (
+                        <div key={q.id} style={{ display: "flex", gap: 11, alignItems: "flex-start" }}>
+                          <Avatar avatar={by?.avatar} name={by?.display_name ?? "?"} size={28} />
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <div style={{ fontSize: 14, textWrap: "pretty" }}>
+                              {q.status === "queued" ? (
+                                <>
+                                  <strong>{by?.display_name ?? "someone"}</strong> queued {q.title}
+                                </>
+                              ) : (
+                                <>
+                                  {q.title} <strong>{verb}</strong>
+                                </>
+                              )}
+                            </div>
+                            <div style={{ fontSize: 12, color: "var(--brown)" }}>{relativeTime(q.created_at)}</div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {scored && (
+                  <>
+                    <div className="console-head" style={{ marginTop: 26 }}>
+                      <h2>Best taste</h2>
+                    </div>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
+                      {ranked.slice(0, 5).map((m, i) => (
+                        <div key={m.id} style={{ display: "flex", alignItems: "center", gap: 11 }}>
+                          <span style={{ width: 14, fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 13, color: "var(--brown)", flex: "none" }}>{i + 1}</span>
+                          <Avatar avatar={m.avatar} name={m.display_name} size={28} />
+                          <span style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                            {m.display_name}
+                          </span>
+                          <span style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 15, flex: "none" }}>{m.points}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                )}
       </div>
     </div>
   );
