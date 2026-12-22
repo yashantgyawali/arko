@@ -8,6 +8,7 @@ import { TitleIcon, inkFor } from "@/components/TitleIcon";
 import { Tally } from "@/components/Tally";
 import { YourSongs } from "@/components/guest/YourSongs";
 import { PowerupShop } from "@/components/guest/PowerupShop";
+import { RoomFaces, RoomPeople } from "@/components/RoomPeople";
 
 const CARD_BG = "var(--paper)";
 const CARD_BORDER = "var(--brown)";
@@ -16,6 +17,7 @@ const MUTED = "var(--brown)";
 export function RoomTab({ onShare, onLeave }: { onShare: () => void; onLeave: () => void }) {
   const { room, members, myMember, queue, loves } = useRoomContext();
   const [shopping, setShopping] = useState(false);
+  const [people, setPeople] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   // Newest first: the last thing you loved is the one you are still humming.
   const myLoved = useMemo(() => {
@@ -52,6 +54,13 @@ export function RoomTab({ onShare, onLeave }: { onShare: () => void; onLeave: ()
         <div style={{ fontFamily: "var(--font-hand)", fontSize: 21, color: "var(--red)" }}>you&apos;re in</div>
         <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 32, lineHeight: 1.1, letterSpacing: "-0.03em" }}>
           {room.name}
+        </div>
+
+        {/* Who turned up, before anything else on the page. The host has had
+            these faces in their bar all along; there was no way for anyone
+            else in the room to see them. */}
+        <div style={{ marginTop: 10, marginLeft: -11 }}>
+          <RoomFaces onOpen={() => setPeople(true)} max={6} label="in the room" />
         </div>
 
         <button
@@ -266,6 +275,7 @@ export function RoomTab({ onShare, onLeave }: { onShare: () => void; onLeave: ()
         )}
       </div>
       {shopping && <PowerupShop onClose={() => setShopping(false)} />}
+      {people && <RoomPeople onClose={() => setPeople(false)} />}
     </div>
   );
 }

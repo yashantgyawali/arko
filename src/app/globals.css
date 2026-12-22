@@ -31,7 +31,9 @@
   --shadow-paper: 5px 5px 0 0 var(--paper);
 
   --font-body: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  /* The same face as the body. The two are told apart by weight and size
+     rather than by being different families. */
+  --font-display: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
   --font-hand: var(--font-patrick), cursive;
 }
 
@@ -1906,7 +1908,7 @@ body:has(.guest-shell) .lights-rail {
   /* Two faces and the count. Five overlapping thumbnails is a crowd shot
      on a laptop and a space problem on a phone, and the number was always
      the part that answered the question. */
-  .console-faces > .console-face:nth-child(n + 3) {
+  .console-bar .console-faces > .console-face:nth-child(n + 3) {
     display: none;
   }
   .console-code {
@@ -2202,4 +2204,13 @@ body:has(.guest-shell) .lights-rail {
 }
 .loved-copy:hover {
   background: var(--yellow);
+}
+
+/* Only the guest's copy carries words: the host's faces sit beside the
+   room's name, where the context needs no saying. */
+.console-faces-label {
+  margin-left: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--brown);
 }
