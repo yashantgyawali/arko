@@ -24,7 +24,7 @@ import { VerdictOverlay } from "@/components/VerdictOverlay";
 import { Logo } from "@/components/Logo";
 import { InviteQr } from "@/components/host/InviteQr";
 import { Avatar } from "@/components/Avatar";
-import { TitleIcon } from "@/components/TitleIcon";
+import { TrackHead } from "@/components/TrackHead";
 import { VoteFlights } from "@/components/host/VoteFlights";
 import { usePowerupNews } from "@/lib/use-powerup-news";
 import { Karaoke } from "@/components/host/Karaoke";
@@ -404,7 +404,7 @@ export function HostConsole() {
                       aria-hidden="true"
                       style={{ left: `${Math.min(100, (elapsedS / nowPlaying.duration_s) * 100)}%` }}
                     >
-                      <TitleIcon name="musical-notes" color="var(--yellow)" size={21} />
+                      <TrackHead size={21} songKey={nowPlaying.video_id} />
                     </span>
                   </div>
                   <span className="stage-time">{mmss(nowPlaying.duration_s)}</span>

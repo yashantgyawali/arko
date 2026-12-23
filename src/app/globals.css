@@ -939,6 +939,26 @@ input[type="checkbox"] {
   transition: left 900ms linear;
   animation: nHeadBob 1.9s ease-in-out infinite;
 }
+/* Notes most of the year, the sleigh through December. Both are in the page
+   and the season picks one, the way the two logos do. The sleigh is the
+   wider shape, so it hangs back a little further to stay centred on the
+   point of the song it marks. */
+.head-festive {
+  display: none;
+}
+[data-season="christmas"] .head-notes {
+  display: none;
+}
+[data-season="christmas"] .head-festive {
+  /* Centred on the point of the song it marks whatever is showing, since
+     the marks are not all one width. The nudge right cancels the offset the
+     parent carries for the notes, then half its own width takes it back.
+     Done here rather than on .stage-head, whose transform is the bob. */
+  display: block;
+  position: relative;
+  left: 10px;
+  transform: translateX(-50%);
+}
 @keyframes nHeadBob {
   0%,
   100% {

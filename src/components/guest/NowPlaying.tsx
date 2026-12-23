@@ -11,6 +11,7 @@ import { LyricsTicker } from "@/components/guest/LyricsTicker";
 import { LoveFloats } from "@/components/LoveFloats";
 import { GuestAudioKey, GuestAudioNudge } from "@/components/guest/GuestAudio";
 import { TitleIcon } from "@/components/TitleIcon";
+import { TrackHead } from "@/components/TrackHead";
 
 export function NowPlaying() {
   const { room, members, votes, myMember, nowPlaying, loves, elapsedS, isPaused } = useRoomContext();
@@ -213,7 +214,7 @@ export function NowPlaying() {
                   <div className="stage-line-fill" style={{ width: `${progressPct}%` }} />
                 </div>
                 <span className="stage-head" aria-hidden="true" style={{ left: `${progressPct}%` }}>
-                  <TitleIcon name="musical-notes" color="var(--yellow)" size={19} />
+                  <TrackHead size={19} songKey={nowPlaying.video_id} />
                 </span>
               </div>
               <span className="stage-time">{mmss(nowPlaying.duration_s)}</span>
