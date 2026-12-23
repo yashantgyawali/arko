@@ -2218,15 +2218,17 @@ body:has(.guest-shell) .lights-rail {
 /* ---------- a guest playing the song themselves ---------- */
 /* The video sits over the artwork, filling the same panel. The gradient,
    the words and the keys are all painted above it and keep working. */
-/* Sound only. The artwork stays exactly as it was and the player is never
-   seen, but it has to keep its size and its place on the screen: a
-   display:none iframe, or one shrunk to a pixel, gets its playback
-   throttled or stopped outright. So it lies over the still at zero
-   opacity rather than being hidden or taken out of the layout. */
+/* Sound only, and it sits above the tabs rather than inside any one screen,
+   so switching tabs or changing songs never tears it down.
+   The artwork is left alone and the player is never seen, but it has to keep
+   its size and its place on the screen: a display:none iframe, or one shrunk
+   to a pixel, gets its playback throttled or stopped outright. So it lies
+   behind the page at zero opacity rather than being hidden or taken out of
+   the layout. */
 .guest-audio {
-  position: absolute;
+  position: fixed;
   inset: 0;
-  z-index: 0;
+  z-index: -1;
   opacity: 0;
   overflow: hidden;
   pointer-events: none;

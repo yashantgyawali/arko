@@ -9,6 +9,8 @@ type YTPlayer = {
   playVideo: () => void;
   pauseVideo: () => void;
   stopVideo: () => void;
+  seekTo: (seconds: number, allowSeekAhead: boolean) => void;
+  getCurrentTime: () => number;
   destroy: () => void;
 };
 
@@ -252,6 +254,29 @@ export function useYouTubePlayer(onEnded: () => void, onError?: (code: number) =
     clearWatchdog();
     callWhenReady(() => playerRef.current, (p) => p.pauseVideo());
   }, [clearWatchdog]);
+  /**
+   * Where this player actually is, or null while it has no answer yet.
+   * Only for a follower checking itself against the room: the host's own
+   * position is the room's position by definition and never needs reading.
+   */
+  const currentTime = useCallback((): number | null => {
+    const p = playerRef.current;
+    if (!p || typeof p.getCurrentTime !== "function") return null;
+    const t = p.getCurrentTime();
+    return typeof t === "number" && !Number.isNaN(t) ? t : null;
+  }, []);
+
+  /**
+   * Move this player to a point in the song without reloading it.
+   *
+   * Nothing the host touches calls this. Native controls stay off and the
+   * room's clock is still the only thing that decides where a song is: this
+   * is for a follower pulling itself back into line, never for scrubbing.
+   */
+  const seekTo = useCallback((seconds: number) => {
+    callWhenReady(() => playerRef.current, (p) => p.seekTo(Math.max(0, seconds), true));
+  }, []);
+
   const stop = useCallback(() => {
     clearWatchdog();
     pendingVideo.current = null;
@@ -259,5 +284,5 @@ export function useYouTubePlayer(onEnded: () => void, onError?: (code: number) =
     if (readyRef.current) callWhenReady(() => playerRef.current, (p) => p.stopVideo());
   }, [clearWatchdog]);
 
-  return { containerRef, loadVideo, play, pause, stop, resume, isPlaying, needsTap };
+  return { containerRef, loadVideo, play, pause, stop, resume, seekTo, currentTime, isPlaying, needsTap };
 }

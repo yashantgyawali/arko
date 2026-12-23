@@ -8,6 +8,7 @@ import { inviteLink, thumb } from "@/lib/format";
 import { forgetRoom } from "@/lib/saved-room";
 import type { Track } from "@/lib/catalog";
 import { NowPlaying } from "@/components/guest/NowPlaying";
+import { GuestAudioProvider } from "@/components/guest/GuestAudio";
 import { AddSong } from "@/components/guest/AddSong";
 import { RoomTab } from "@/components/guest/RoomTab";
 import { TabBar, type GuestScreen } from "@/components/guest/TabBar";
@@ -123,36 +124,38 @@ export function GuestApp() {
   };
 
   return (
-    <div className="guest-shell">
-      {screen === "room" && <RoomTab onShare={shareInvite} onLeave={leave} />}
-      {screen === "vote" && <NowPlaying />}
-      {screen === "search" && <AddSong onAdded={onAdded} />}
+    <GuestAudioProvider>
+      <div className="guest-shell">
+        {screen === "room" && <RoomTab onShare={shareInvite} onLeave={leave} />}
+        {screen === "vote" && <NowPlaying />}
+        {screen === "search" && <AddSong onAdded={onAdded} />}
 
-      <TabBar screen={screen} onChange={setScreen} />
+        <TabBar screen={screen} onChange={setScreen} />
 
-      {powerupNews ? (
-        <Toast text={powerupNews} />
-      ) : (
-        toast && <Toast text={toast.text} thumbUrl={toast.thumbUrl} />
-      )}
+        {powerupNews ? (
+          <Toast text={powerupNews} />
+        ) : (
+          toast && <Toast text={toast.text} thumbUrl={toast.thumbUrl} />
+        )}
 
-      {room.last_verdict && (
-        <VerdictOverlay
-          verdict={room.last_verdict as "nein" | "ahoy"}
-          size="phone"
-          subline={
-            room.last_verdict === "ahoy"
-              ? "The room said keep it. Locked in for the rest of the song."
-              : "The room said no. Skipping ahead."
-          }
-          next={
-            room.last_verdict === "nein" && nowPlaying
-              ? { title: nowPlaying.title, artist: nowPlaying.artist, thumbUrl: nowPlaying.thumb_url ?? thumb(nowPlaying.video_id) }
-              : null
-          }
-        />
-      )}
-    </div>
+        {room.last_verdict && (
+          <VerdictOverlay
+            verdict={room.last_verdict as "nein" | "ahoy"}
+            size="phone"
+            subline={
+              room.last_verdict === "ahoy"
+                ? "The room said keep it. Locked in for the rest of the song."
+                : "The room said no. Skipping ahead."
+            }
+            next={
+              room.last_verdict === "nein" && nowPlaying
+                ? { title: nowPlaying.title, artist: nowPlaying.artist, thumbUrl: nowPlaying.thumb_url ?? thumb(nowPlaying.video_id) }
+                : null
+            }
+          />
+        )}
+      </div>
+    </GuestAudioProvider>
   );
 }
 
