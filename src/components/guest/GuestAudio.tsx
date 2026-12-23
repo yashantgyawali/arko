@@ -16,8 +16,8 @@ import { useYouTubePlayer } from "@/lib/use-youtube-player";
  * wherever the room already is.
  *
  * A hook rather than one component because its two halves live in different
- * corners of the screen: the video fills the artwork panel, and the switch
- * belongs in the row of tools in its top corner.
+ * corners of the screen: the player sits in the artwork panel, and the
+ * switch belongs in the row of tools in its top corner.
  */
 export function useGuestAudio() {
   const { room, myMember, nowPlaying, isPaused, elapsedS } = useRoomContext();
@@ -103,7 +103,8 @@ export function useGuestAudio() {
   };
 }
 
-/** The video, filling the artwork panel it is rendered into. */
+/** The player. Nothing to look at: it is the sound and nothing else, laid
+ *  over the artwork rather than replacing it. */
 export function GuestAudioLayer({
   containerRef,
 }: {

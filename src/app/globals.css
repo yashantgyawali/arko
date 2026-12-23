@@ -2218,32 +2218,23 @@ body:has(.guest-shell) .lights-rail {
 /* ---------- a guest playing the song themselves ---------- */
 /* The video sits over the artwork, filling the same panel. The gradient,
    the words and the keys are all painted above it and keep working. */
+/* Sound only. The artwork stays exactly as it was and the player is never
+   seen, but it has to keep its size and its place on the screen: a
+   display:none iframe, or one shrunk to a pixel, gets its playback
+   throttled or stopped outright. So it lies over the still at zero
+   opacity rather than being hidden or taken out of the layout. */
 .guest-audio {
   position: absolute;
   inset: 0;
-  /* Sits with the still it replaces, under the scrim: everything painted
-     over the artwork still needs that gradient to stay readable. */
   z-index: 0;
+  opacity: 0;
   overflow: hidden;
-  background: var(--ink);
   pointer-events: none;
 }
-.guest-audio > div {
+.guest-audio > div,
+.guest-audio iframe {
   width: 100%;
   height: 100%;
-}
-/* Filled rather than letterboxed, the way the still above it is. A phone
-   panel is far taller than 16:9 and the bars were most of the screen. */
-.guest-audio iframe {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  min-width: 100%;
-  min-height: 100%;
-  width: auto;
-  height: auto;
-  aspect-ratio: 16 / 9;
   border: 0;
 }
 .np-tool-ear.is-on {
