@@ -12,11 +12,21 @@ import { useYouTubePlayer } from "@/lib/use-youtube-player";
  * Word that the queue has moved on takes a moment to arrive, so by the time
  * a device knows about a new song the room is already seconds into it.
  * Seeking to meet it there is sound on paper and horrible in practice: you
- * lose the opening of every single song. Whoever has the sound is on their
- * own headphones, so trailing the room slightly costs nothing, while missing
- * the first few seconds is the part you actually notice.
+ * lose the opening of every single song.
  */
 const FRESH_S = 10;
+/**
+ * Near enough to the end of a song that the room moving on means that song
+ * finished, rather than somebody cutting it short.
+ *
+ * Anything closer to the end than this is allowed to play out; anything
+ * further off is a skip, and a skipped song stops at once, since the room
+ * has just said it does not want to hear it.
+ */
+const FINISH_S = 30;
+/** If the end never arrives, the next song starts anyway this long after it
+ *  was due. Only a stalled or silenced player should ever reach this. */
+const END_GRACE_MS = 6000;
 /**
  * How far below the asked-for point still counts as having arrived there.
  * Generous, because a player that is still buffering sits exactly on the
@@ -58,6 +68,16 @@ const GuestAudioCtx = createContext<GuestAudioState | null>(null);
 export function GuestAudioProvider({ children }: { children: React.ReactNode }) {
   const { room, myMember, nowPlaying, isPaused } = useRoomContext();
   const canListen = !!myMember?.can_listen;
+
+  /**
+   * What is loaded, what is waiting, and the fallback for an end that never
+   * comes. Declared above the player because the player's own end handler
+   * reaches back through them.
+   */
+  const loadedRef = useRef<{ id: string; duration: number } | null>(null);
+  const pendingRef = useRef<string | null>(null);
+  const endTimerRef = useRef<number | null>(null);
+  const playFromRef = useRef<((id: string, fromTop?: boolean) => void) | null>(null);
   const [listening, setListening] = useState(false);
   // Which song failed, rather than a bare flag. A new song is not stuck just
   // because the one before it was, and this way nothing has to reach in and
@@ -66,9 +86,20 @@ export function GuestAudioProvider({ children }: { children: React.ReactNode }) 
 
   const { containerRef, loadVideo, play, stop, resume, seekTo, currentTime, needsTap } =
     useYouTubePlayer(
-      // The host's player ends the song and moves the queue on. A guest's
-      // copy reaching the end is not an event the room should hear about.
-      () => {},
+      // The host's player is the one that moves the queue on; a guest's copy
+      // reaching the end is not an event the room should hear about. It is
+      // the cue to pick up whatever the room went on to while this was
+      // finishing.
+      () => {
+        const next = pendingRef.current;
+        if (!next) return;
+        pendingRef.current = null;
+        if (endTimerRef.current !== null) {
+          clearTimeout(endTimerRef.current);
+          endTimerRef.current = null;
+        }
+        playFromRef.current?.(next, true);
+      },
       // The hook keeps the latest callback, so this closes over the song that
       // was actually loaded when it went wrong.
       () => setFailedFor(nowPlaying?.video_id ?? null),
@@ -138,12 +169,18 @@ export function GuestAudioProvider({ children }: { children: React.ReactNode }) 
   const clearVerifiers = useCallback(() => {
     verifiers.current.forEach((t) => clearTimeout(t));
     verifiers.current = [];
+    pendingRef.current = null;
+    if (endTimerRef.current !== null) {
+      clearTimeout(endTimerRef.current);
+      endTimerRef.current = null;
+    }
   }, []);
 
   const playFrom = useCallback(
-    (id: string) => {
+    (id: string, fromTop = false) => {
       clearVerifiers();
-      const want = joinAt();
+      const want = fromTop ? 0 : joinAt();
+      loadedRef.current = { id, duration };
       loadVideo(id, want);
       if (want <= 0) return;
       verifiers.current = [2500, 6000].map((ms) =>
@@ -155,7 +192,7 @@ export function GuestAudioProvider({ children }: { children: React.ReactNode }) 
         }, ms),
       );
     },
-    [clearVerifiers, joinAt, loadVideo, currentTime, seekTo],
+    [clearVerifiers, joinAt, loadVideo, currentTime, seekTo, duration],
   );
 
   useEffect(() => clearVerifiers, [clearVerifiers]);
@@ -171,23 +208,64 @@ export function GuestAudioProvider({ children }: { children: React.ReactNode }) 
   }, [canListen, listening, stop, clearVerifiers]);
 
   /**
-   * Each song, this one and every one after it, picked up wherever the room
-   * already is. Same player throughout, so the sound carries over.
+   * Each song, this one and every one after it. Same player throughout, so
+   * the sound carries over.
    *
-   * Reached through a ref so that only a real change of song can start one.
-   * Listed as a dependency instead, it would be a new function every time
+   * Starting one is reached through a ref so that only a real change of song
+   * can do it. As a dependency it would be a new function every time
    * anything at all happened in the room, and each one would reload the song
    * over the top of itself: a hitch in the audio every time somebody voted.
+   *
+   * A song that is nearly over is allowed to finish before the next one
+   * begins. Nobody listening on headphones is in the room the speakers are
+   * in, so being a few seconds behind costs nothing, while having the last
+   * seconds of every song clipped off is the thing you notice. The lag does
+   * not pile up either: each song still runs its full length, so whatever it
+   * is after the first song, it stays.
+   *
+   * A song cut short is a different matter. The room has just said it does
+   * not want to hear it, so it stops where it is.
    */
-  const playFromRef = useRef(playFrom);
   useEffect(() => {
     playFromRef.current = playFrom;
   }, [playFrom]);
 
   useEffect(() => {
     if (!listening || !videoId) return;
-    playFromRef.current(videoId);
-  }, [listening, videoId]);
+    const start = () => playFromRef.current?.(videoId);
+    const loaded = loadedRef.current;
+
+    if (!loaded || loaded.id === videoId) {
+      start();
+      return;
+    }
+
+    const at = currentTime();
+    const left = at === null ? null : loaded.duration - at;
+    if (left === null || left <= 0 || left > FINISH_S) {
+      // Cut short, or no idea where it is. Switch now.
+      pendingRef.current = null;
+      start();
+      return;
+    }
+
+    // Let it play out. The player's own end is what starts the next one;
+    // this is only here for an end that never arrives.
+    pendingRef.current = videoId;
+    endTimerRef.current = window.setTimeout(() => {
+      endTimerRef.current = null;
+      if (pendingRef.current !== videoId) return;
+      pendingRef.current = null;
+      playFromRef.current?.(videoId, true);
+    }, left * 1000 + END_GRACE_MS);
+
+    return () => {
+      if (endTimerRef.current !== null) {
+        clearTimeout(endTimerRef.current);
+        endTimerRef.current = null;
+      }
+    };
+  }, [listening, videoId, currentTime]);
 
   // Follow the host's pause. Coming back, the song is reloaded at the room's
   // position rather than resumed: a pause of any length would otherwise
@@ -202,7 +280,7 @@ export function GuestAudioProvider({ children }: { children: React.ReactNode }) 
       clearVerifiers();
       stop();
     } else {
-      playFromRef.current(videoId);
+      playFromRef.current?.(videoId);
     }
   }, [isPaused, listening, videoId, stop, clearVerifiers]);
 
