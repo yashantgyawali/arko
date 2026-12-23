@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { removeMember } from "@/lib/actions";
+import { removeMember, setCanListen } from "@/lib/actions";
 import { useRoomContext, type MemberRow } from "@/lib/room-context";
 import { Avatar } from "@/components/Avatar";
 
@@ -18,6 +18,7 @@ export function RoomPeople({ onClose }: { onClose: () => void }) {
   const canRemove = !!myMember?.is_host;
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [soundBusyId, setSoundBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   // Removing somebody is not undoable, so the button asks first, and the
@@ -90,8 +91,43 @@ export function RoomPeople({ onClose }: { onClose: () => void }) {
                   </div>
                   <div style={{ fontSize: 12, color: "var(--brown)" }}>
                     {m.songs_added === 1 ? "1 song added" : `${m.songs_added} songs added`}
+                    {m.can_listen && !m.is_host && (
+                      <span style={{ color: "var(--holly)", fontWeight: 700 }}> · has the sound</span>
+                    )}
                   </div>
                 </div>
+
+                {/* The host hands out the sound one person at a time. Theirs
+                    is the room's speakers; this is somebody playing the same
+                    song on their own phone, which only makes sense on
+                    headphones, so it is never on by default. */}
+                {canRemove && !m.is_host && (
+                  <button
+                    onClick={async () => {
+                      if (!room) return;
+                      setSoundBusyId(m.id);
+                      setError(null);
+                      try {
+                        await setCanListen(room.id, m.id, !m.can_listen);
+                      } catch (err) {
+                        setError(err instanceof Error ? err.message : "Couldn't change that.");
+                      } finally {
+                        setSoundBusyId(null);
+                      }
+                    }}
+                    disabled={soundBusyId === m.id}
+                    aria-pressed={m.can_listen}
+                    aria-label={
+                      m.can_listen
+                        ? `Stop ${m.display_name} playing the song on their own device`
+                        : `Let ${m.display_name} play the song on their own device`
+                    }
+                    title={m.can_listen ? "Take the sound back" : "Let them hear it"}
+                    className={m.can_listen ? "sound-key is-on" : "sound-key"}
+                  >
+                    <SpeakerIcon on={m.can_listen} />
+                  </button>
+                )}
                 {canRemove &&
                   !m.is_host &&
                   (confirming ? (
@@ -120,6 +156,33 @@ export function RoomPeople({ onClose }: { onClose: () => void }) {
         </div>
       </div>
     </div>
+  );
+}
+
+/** On: a speaker with waves. Off: the same speaker, crossed out. */
+function SpeakerIcon({ on }: { on: boolean }) {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" />
+      {on ? (
+        <>
+          <path d="M16 9.2a4 4 0 0 1 0 5.6" />
+          <path d="M18.7 6.5a7.8 7.8 0 0 1 0 11" />
+        </>
+      ) : (
+        <path d="M16.5 9.5l5 5m0-5l-5 5" />
+      )}
+    </svg>
   );
 }
 

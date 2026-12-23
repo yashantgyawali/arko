@@ -43,6 +43,7 @@ export type Database = {
       members: {
         Row: {
           avatar: string | null
+          can_listen: boolean
           display_name: string
           id: string
           is_host: boolean
@@ -58,6 +59,7 @@ export type Database = {
         }
         Insert: {
           avatar?: string | null
+          can_listen?: boolean
           display_name: string
           id?: string
           is_host?: boolean
@@ -260,6 +262,10 @@ export type Database = {
       }
       buy_shield: {
         Args: { p_room_id: string; p_target_member_id: string | null }
+        Returns: undefined
+      }
+      set_can_listen: {
+        Args: { p_member_id: string; p_on: boolean; p_room_id: string }
         Returns: undefined
       }
       toggle_love: {

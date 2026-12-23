@@ -9,11 +9,13 @@ import { VoteMeter } from "@/components/VoteMeter";
 import { Logo } from "@/components/Logo";
 import { LyricsTicker } from "@/components/guest/LyricsTicker";
 import { LoveFloats } from "@/components/LoveFloats";
+import { GuestAudioKey, GuestAudioLayer, useGuestAudio } from "@/components/guest/GuestAudio";
 import { TitleIcon } from "@/components/TitleIcon";
 
 export function NowPlaying() {
   const { room, members, votes, myMember, nowPlaying, loves, elapsedS, isPaused } = useRoomContext();
   const [copied, setCopied] = useState(false);
+  const audio = useGuestAudio();
 
   if (!room) return null;
 
@@ -104,6 +106,8 @@ export function NowPlaying() {
               if (e.currentTarget.src !== fallback) e.currentTarget.src = fallback;
             }}
           />
+          {audio.available && audio.listening && <GuestAudioLayer containerRef={audio.containerRef} />}
+
           <div
             style={{
               position: "absolute",
@@ -113,11 +117,18 @@ export function NowPlaying() {
             }}
           />
 
+          {audio.available && audio.stuck && (
+            <button className="guest-audio-nudge" onClick={audio.retry}>
+              Tap to hear it
+            </button>
+          )}
+
           <LoveFloats />
 
           {/* Top right, where the artwork is emptiest: the two things you
               might want to do with a song that is not voting on it. */}
           <div className="np-tools">
+            {audio.available && <GuestAudioKey listening={audio.listening} onToggle={audio.toggle} />}
             <button
               className={loved ? "np-tool np-tool-love is-loved" : "np-tool np-tool-love"}
               onClick={() => {

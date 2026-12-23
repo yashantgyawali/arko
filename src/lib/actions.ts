@@ -273,3 +273,13 @@ export async function toggleLove(roomId: string, queueItemId: string) {
   if (error) throw error;
   return data === true;
 }
+
+/** Let one person play the song on their own device, or take it back. */
+export async function setCanListen(roomId: string, memberId: string, on: boolean) {
+  const { error } = await supabase.rpc("set_can_listen", {
+    p_room_id: roomId,
+    p_member_id: memberId,
+    p_on: on,
+  });
+  if (error) throw error;
+}
