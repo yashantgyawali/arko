@@ -244,7 +244,7 @@ export const BUMP_UP_COST = 30;
 export const BUMP_TOP_COST = 90;
 export const SHIELD_ONE_COST = 60;
 export const SHIELD_ANY_COST = 150;
-export const DOUBLE_NEIN_COST = 80;
+export const DOUBLE_NEIN_COST = 120;
 
 export async function buyBump(roomId: string, queueItemId: string, toTop: boolean) {
   const { error } = await supabase.rpc("buy_bump", {
