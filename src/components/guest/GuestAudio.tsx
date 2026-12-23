@@ -79,6 +79,20 @@ export function GuestAudioProvider({ children }: { children: React.ReactNode }) 
   const failed = !!videoId && failedFor === videoId;
 
   /**
+   * The playing song's timings, pulled out as plain values.
+   *
+   * Not the row itself, which looks far less settled than it is: it is found
+   * afresh out of a new queue array on every realtime message the room gets,
+   * so in a room where people are voting and adding things it is a different
+   * object every few seconds while being the same song throughout. Anything
+   * keyed on it inherits that churn.
+   */
+  const startedAt = nowPlaying?.audio_started_at ?? null;
+  const songPausedAt = nowPlaying?.paused_at ?? null;
+  const pausedMs = nowPlaying?.paused_ms ?? 0;
+  const roomStartedAt = room?.started_at ?? null;
+
+  /**
    * Where the room is, as a point this song actually has.
    *
    * A room clock is only as good as the timestamp behind it, and a song that
@@ -88,7 +102,7 @@ export function GuestAudioProvider({ children }: { children: React.ReactNode }) 
    * from the top. Better to start at the beginning on purpose.
    */
   const joinAt = useCallback(() => {
-    if (!nowPlaying) return 0;
+    if (!startedAt && !roomStartedAt) return 0;
     // Worked out from this song's own timestamps every time it is asked for,
     // rather than read off the ticking clock the screen uses. That clock is
     // state, and state is a render behind: on the render where the queue
@@ -96,13 +110,16 @@ export function GuestAudioProvider({ children }: { children: React.ReactNode }) 
     // being joined at the last one's position. Far enough through a short
     // song, that lands past the end, which YouTube ignores by starting from
     // the top. Both complaints, one stale number.
-    const want = songElapsedS(nowPlaying, room?.started_at ?? null);
+    const want = songElapsedS(
+      { audio_started_at: startedAt, paused_at: songPausedAt, paused_ms: pausedMs },
+      roomStartedAt,
+    );
     if (!Number.isFinite(want) || want <= 0) return 0;
     // Only just started: play it from the top. See FRESH_S.
     if (want < FRESH_S) return 0;
     if (duration > 0 && want >= duration - 2) return 0;
     return Math.floor(want);
-  }, [nowPlaying, room?.started_at, duration]);
+  }, [startedAt, songPausedAt, pausedMs, roomStartedAt, duration]);
 
   /**
    * Start a song, then make sure it actually started where it was told to.
@@ -153,12 +170,24 @@ export function GuestAudioProvider({ children }: { children: React.ReactNode }) 
     }
   }, [canListen, listening, stop, clearVerifiers]);
 
-  // Each song, this one and every one after it, picked up wherever the room
-  // already is. Same player throughout, so the sound carries over.
+  /**
+   * Each song, this one and every one after it, picked up wherever the room
+   * already is. Same player throughout, so the sound carries over.
+   *
+   * Reached through a ref so that only a real change of song can start one.
+   * Listed as a dependency instead, it would be a new function every time
+   * anything at all happened in the room, and each one would reload the song
+   * over the top of itself: a hitch in the audio every time somebody voted.
+   */
+  const playFromRef = useRef(playFrom);
+  useEffect(() => {
+    playFromRef.current = playFrom;
+  }, [playFrom]);
+
   useEffect(() => {
     if (!listening || !videoId) return;
-    playFrom(videoId);
-  }, [listening, videoId, playFrom]);
+    playFromRef.current(videoId);
+  }, [listening, videoId]);
 
   // Follow the host's pause. Coming back, the song is reloaded at the room's
   // position rather than resumed: a pause of any length would otherwise
@@ -173,9 +202,9 @@ export function GuestAudioProvider({ children }: { children: React.ReactNode }) 
       clearVerifiers();
       stop();
     } else {
-      playFrom(videoId);
+      playFromRef.current(videoId);
     }
-  }, [isPaused, listening, videoId, stop, playFrom, clearVerifiers]);
+  }, [isPaused, listening, videoId, stop, clearVerifiers]);
 
 
   const toggle = useCallback(() => {
