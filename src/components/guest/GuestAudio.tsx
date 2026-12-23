@@ -1,14 +1,28 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { songElapsedS } from "@/lib/format";
 import { useRoomContext } from "@/lib/room-context";
 import { useYouTubePlayer } from "@/lib/use-youtube-player";
 
-/** Past this far from the room, a device is pulled back into line. Under it,
- *  seeking would be more disruptive than the gap it closes. */
-const DRIFT_S = 2;
-/** Long enough for a seek to settle before the next reading is believed. */
-const NUDGE_GAP_MS = 4000;
+/**
+ * A song the room has only just started is played from the top rather than
+ * joined a few seconds in.
+ *
+ * Word that the queue has moved on takes a moment to arrive, so by the time
+ * a device knows about a new song the room is already seconds into it.
+ * Seeking to meet it there is sound on paper and horrible in practice: you
+ * lose the opening of every single song. Whoever has the sound is on their
+ * own headphones, so trailing the room slightly costs nothing, while missing
+ * the first few seconds is the part you actually notice.
+ */
+const FRESH_S = 10;
+/**
+ * How far below the asked-for point still counts as having arrived there.
+ * Generous, because a player that is still buffering sits exactly on the
+ * point it was given, and one that dropped the request sits near zero.
+ */
+const SEEK_SLOP_S = 5;
 
 type GuestAudioState = {
   /** The host has handed this person the sound and there is a song to play. */
@@ -42,21 +56,13 @@ const GuestAudioCtx = createContext<GuestAudioState | null>(null);
  * until it is switched off, and songs are handed to it as they come.
  */
 export function GuestAudioProvider({ children }: { children: React.ReactNode }) {
-  const { room, myMember, nowPlaying, isPaused, elapsedS } = useRoomContext();
+  const { room, myMember, nowPlaying, isPaused } = useRoomContext();
   const canListen = !!myMember?.can_listen;
   const [listening, setListening] = useState(false);
   // Which song failed, rather than a bare flag. A new song is not stuck just
   // because the one before it was, and this way nothing has to reach in and
   // clear it when the queue moves on.
   const [failedFor, setFailedFor] = useState<string | null>(null);
-
-  // Kept out of the effects' deps on purpose. The position is read at the
-  // moment it is needed; as a dependency it would reload the song every time
-  // the clock ticked.
-  const elapsedRef = useRef(elapsedS);
-  useEffect(() => {
-    elapsedRef.current = elapsedS;
-  }, [elapsedS]);
 
   const { containerRef, loadVideo, play, stop, resume, seekTo, currentTime, needsTap } =
     useYouTubePlayer(
@@ -82,27 +88,77 @@ export function GuestAudioProvider({ children }: { children: React.ReactNode }) 
    * from the top. Better to start at the beginning on purpose.
    */
   const joinAt = useCallback(() => {
-    const want = elapsedRef.current;
+    if (!nowPlaying) return 0;
+    // Worked out from this song's own timestamps every time it is asked for,
+    // rather than read off the ticking clock the screen uses. That clock is
+    // state, and state is a render behind: on the render where the queue
+    // moves on it is still counting the song before, so a brand new song was
+    // being joined at the last one's position. Far enough through a short
+    // song, that lands past the end, which YouTube ignores by starting from
+    // the top. Both complaints, one stale number.
+    const want = songElapsedS(nowPlaying, room?.started_at ?? null);
     if (!Number.isFinite(want) || want <= 0) return 0;
+    // Only just started: play it from the top. See FRESH_S.
+    if (want < FRESH_S) return 0;
     if (duration > 0 && want >= duration - 2) return 0;
     return Math.floor(want);
-  }, [duration]);
+  }, [nowPlaying, room?.started_at, duration]);
+
+  /**
+   * Start a song, then make sure it actually started where it was told to.
+   *
+   * YouTube drops a start position it does not care for without a word, and
+   * plays from the top instead, which on a song the room is minutes into is
+   * not a small mistake. There is no reply to read, so the only way to know
+   * is to look: twice, far enough apart to let a slow load get going.
+   *
+   * Only the asked-for point is checked, never the room's clock. A device
+   * that is simply trailing, because a load took a while or the song began
+   * before word of it arrived, is where it is meant to be and is left alone.
+   * Chasing those seconds would skip over the audio it was trying to catch.
+   */
+  const verifiers = useRef<number[]>([]);
+  const clearVerifiers = useCallback(() => {
+    verifiers.current.forEach((t) => clearTimeout(t));
+    verifiers.current = [];
+  }, []);
+
+  const playFrom = useCallback(
+    (id: string) => {
+      clearVerifiers();
+      const want = joinAt();
+      loadVideo(id, want);
+      if (want <= 0) return;
+      verifiers.current = [2500, 6000].map((ms) =>
+        window.setTimeout(() => {
+          const at = currentTime();
+          if (at === null || at >= want - SEEK_SLOP_S) return;
+          // It was ignored. Aim at where the room is now, not where it was.
+          seekTo(joinAt());
+        }, ms),
+      );
+    },
+    [clearVerifiers, joinAt, loadVideo, currentTime, seekTo],
+  );
+
+  useEffect(() => clearVerifiers, [clearVerifiers]);
 
   // The host can take the sound back mid-song, and the whole thing has to go
   // quiet when they do.
   useEffect(() => {
     if (!canListen && listening) {
       setListening(false);
+      clearVerifiers();
       stop();
     }
-  }, [canListen, listening, stop]);
+  }, [canListen, listening, stop, clearVerifiers]);
 
   // Each song, this one and every one after it, picked up wherever the room
   // already is. Same player throughout, so the sound carries over.
   useEffect(() => {
     if (!listening || !videoId) return;
-    loadVideo(videoId, joinAt());
-  }, [listening, videoId, loadVideo, joinAt]);
+    playFrom(videoId);
+  }, [listening, videoId, playFrom]);
 
   // Follow the host's pause. Coming back, the song is reloaded at the room's
   // position rather than resumed: a pause of any length would otherwise
@@ -113,58 +169,32 @@ export function GuestAudioProvider({ children }: { children: React.ReactNode }) 
     const changed = wasPaused.current !== isPaused;
     wasPaused.current = isPaused;
     if (!changed) return;
-    if (isPaused) stop();
-    else loadVideo(videoId, joinAt());
-  }, [isPaused, listening, videoId, stop, loadVideo, joinAt]);
+    if (isPaused) {
+      clearVerifiers();
+      stop();
+    } else {
+      playFrom(videoId);
+    }
+  }, [isPaused, listening, videoId, stop, playFrom, clearVerifiers]);
 
-  /**
-   * Keeps this device level with the room for as long as it is playing.
-   *
-   * A start position on its own was never going to be enough. It is read
-   * when the song is asked for, but on a cold tap the API script still has
-   * to be fetched and the player built before a note comes out, and by then
-   * the room has moved on by however long that took. A device that joins
-   * late stays late, and a player that ignored the start position altogether
-   * sits at the top of the song with nothing to pull it back.
-   *
-   * So the room's clock is the truth and this checks itself against it.
-   * Close enough is left alone; anything further off is pulled into line.
-   * Nothing is ever sent the other way: the room does not follow a guest.
-   */
-  const lastNudge = useRef(0);
-  useEffect(() => {
-    if (!listening || !videoId || isPaused) return;
-    const check = () => {
-      const at = currentTime();
-      if (at === null) return;
-      const want = joinAt();
-      if (want <= 0) return;
-      if (Math.abs(at - want) <= DRIFT_S) return;
-      // A seek takes a moment to settle, and reading again before it has
-      // would see the old position and ask for another one.
-      const now = Date.now();
-      if (now - lastNudge.current < NUDGE_GAP_MS) return;
-      lastNudge.current = now;
-      seekTo(want);
-    };
-    const id = setInterval(check, 2500);
-    return () => clearInterval(id);
-  }, [listening, videoId, isPaused, currentTime, seekTo, joinAt]);
 
   const toggle = useCallback(() => {
     setFailedFor(null);
     setListening((on) => {
-      if (on) stop();
+      if (on) {
+        clearVerifiers();
+        stop();
+      }
       return !on;
     });
-  }, [stop]);
+  }, [stop, clearVerifiers]);
 
   const retry = useCallback(() => {
     setFailedFor(null);
-    if (videoId) loadVideo(videoId, joinAt());
+    if (videoId) playFrom(videoId);
     resume();
     play();
-  }, [videoId, loadVideo, resume, play, joinAt]);
+  }, [videoId, playFrom, resume, play]);
 
   const value: GuestAudioState = {
     available: !!room && !!nowPlaying && canListen,
