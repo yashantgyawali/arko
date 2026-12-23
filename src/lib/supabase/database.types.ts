@@ -45,6 +45,7 @@ export type Database = {
           avatar: string | null
           can_listen: boolean
           display_name: string
+          doubles: number
           id: string
           is_host: boolean
           joined_at: string
@@ -61,6 +62,7 @@ export type Database = {
           avatar?: string | null
           can_listen?: boolean
           display_name: string
+          doubles?: number
           id?: string
           is_host?: boolean
           joined_at?: string
@@ -222,6 +224,7 @@ export type Database = {
           queue_item_id: string
           updated_at: string
           value: string
+          weight: number
         }
         Insert: {
           blocked?: boolean
@@ -230,6 +233,7 @@ export type Database = {
           queue_item_id: string
           updated_at?: string
           value: string
+          weight?: number
         }
         Update: Partial<Database["public"]["Tables"]["votes"]["Insert"]>
         Relationships: []
@@ -256,6 +260,7 @@ export type Database = {
         Args: { p_token: string }
         Returns: Database["public"]["Tables"]["rooms"]["Row"]
       }
+      buy_double: { Args: { p_room_id: string }; Returns: undefined }
       buy_bump: {
         Args: { p_queue_item_id: string; p_room_id: string; p_to_top: boolean }
         Returns: undefined

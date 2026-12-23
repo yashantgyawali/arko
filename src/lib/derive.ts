@@ -4,6 +4,9 @@ import type { QueueItemRow, VoteRow } from "@/lib/room-context";
  * A shielded Nein is still on the row, so the person who cast it can see
  * that it landed and was stopped. It just does not count towards anything,
  * here or in the skip threshold.
+ *
+ * Neins are weighed rather than counted, because one somebody paid to
+ * double is worth two of them.
  */
 export function voteCounts(votes: VoteRow[]) {
   let nein = 0;
@@ -12,7 +15,7 @@ export function voteCounts(votes: VoteRow[]) {
   for (const v of votes) {
     if (v.value === "nein") {
       if (v.blocked) blocked++;
-      else nein++;
+      else nein += v.weight ?? 1;
     } else if (v.value === "ahoy") ahoy++;
   }
   return { nein, ahoy, blocked };

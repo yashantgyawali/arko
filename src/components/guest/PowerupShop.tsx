@@ -5,9 +5,11 @@ import { useRoomContext } from "@/lib/room-context";
 import {
   BUMP_TOP_COST,
   BUMP_UP_COST,
+  DOUBLE_NEIN_COST,
   SHIELD_ANY_COST,
   SHIELD_ONE_COST,
   buyBump,
+  buyDouble,
   buyShield,
 } from "@/lib/actions";
 import { thumb } from "@/lib/format";
@@ -17,7 +19,7 @@ import { Tally } from "@/components/Tally";
 
 const MUTED = "var(--brown)";
 
-type Kind = "bump-up" | "bump-top" | "shield-one" | "shield-any";
+type Kind = "bump-up" | "bump-top" | "shield-one" | "shield-any" | "double-nein";
 
 type Card = {
   kind: Kind;
@@ -67,6 +69,15 @@ const CARDS: Card[] = [
     ink: "#8a4f9e",
     picks: null,
   },
+  {
+    kind: "double-nein",
+    name: "Double Nein",
+    line: "Your next Nein counts as two. A shield still stops it, and then you keep it.",
+    cost: DOUBLE_NEIN_COST,
+    icon: "thumb-down",
+    ink: "#b3402e",
+    picks: null,
+  },
 ];
 
 /**
@@ -86,6 +97,7 @@ export function PowerupShop({ onClose }: { onClose: () => void }) {
   const [cheer, setCheer] = useState<string | null>(null);
 
   const points = myMember?.points ?? 0;
+  const doubles = myMember?.doubles ?? 0;
 
   // Your songs still waiting, with the place each one holds in the room's
   // running order, so "up a place" has something to point at.
@@ -219,6 +231,13 @@ export function PowerupShop({ onClose }: { onClose: () => void }) {
           />
         </div>
 
+        {doubles > 0 && (
+          <div style={{ marginTop: 10, fontSize: 13, color: MUTED, textWrap: "pretty" }}>
+            Holding {doubles} double Nein{doubles === 1 ? "" : "s"}. The next one you throw
+            counts as two.
+          </div>
+        )}
+
         {held.length > 0 && (
           <div style={{ marginTop: 10, fontSize: 13, color: MUTED, textWrap: "pretty" }}>
             Holding {held.length} shield{held.length === 1 ? "" : "s"}:{" "}
@@ -285,6 +304,10 @@ export function PowerupShop({ onClose }: { onClose: () => void }) {
                     setErr(null);
                     if (c.picks) {
                       setOpen(c.kind);
+                      return;
+                    }
+                    if (c.kind === "double-nein") {
+                      run("Twice as loud", () => buyDouble(room.id));
                       return;
                     }
                     run("Shield up", () => buyShield(room.id, null));

@@ -244,6 +244,7 @@ export const BUMP_UP_COST = 30;
 export const BUMP_TOP_COST = 90;
 export const SHIELD_ONE_COST = 60;
 export const SHIELD_ANY_COST = 150;
+export const DOUBLE_NEIN_COST = 80;
 
 export async function buyBump(roomId: string, queueItemId: string, toTop: boolean) {
   const { error } = await supabase.rpc("buy_bump", {
@@ -261,6 +262,15 @@ export async function buyShield(roomId: string, targetMemberId: string | null) {
     p_room_id: roomId,
     p_target_member_id: targetMemberId,
   });
+  if (error) throw error;
+}
+
+/**
+ * Hold a Nein that counts twice. It spends itself on your next one, unless
+ * a shield stops that Nein, in which case it waits for the song after.
+ */
+export async function buyDouble(roomId: string) {
+  const { error } = await supabase.rpc("buy_double", { p_room_id: roomId });
   if (error) throw error;
 }
 
