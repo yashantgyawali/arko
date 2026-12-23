@@ -29,11 +29,30 @@ export type LoveRow = Database["public"]["Tables"]["loves"]["Row"];
  *  same person can set two going and they animate separately. */
 export type LoveFloat = { key: number; memberId: string };
 /** Something somebody said out loud. Never stored, never looked up again. */
-export type Shout = { key: number; memberId: string; text: string };
+export type Shout = {
+  key: number;
+  memberId: string;
+  text: string;
+  /** Milliseconds of being looked at still owed to this one. */
+  left: number;
+  leaving?: boolean;
+};
 /** Long enough for a line, short enough to read as it goes past. */
 export const SHOUT_MAX = 80;
-/** How long one stays on screen. */
+/**
+ * How long one stays up, counted only while somebody is actually looking.
+ *
+ * Wall clock is the wrong clock here. A phone face down, a tab in the
+ * background, a screen gone to sleep: all of them used to burn a line's time
+ * while nobody could possibly see it, so you came back to having missed
+ * something that was technically shown to you.
+ */
 const SHOUT_MS = 7000;
+/** The fade once its time is up. */
+const SHOUT_FADE_MS = 600;
+/** How many wait at once. Enough to come back to, few enough that it is
+ *  still a glance rather than a backlog. */
+const SHOUT_KEEP = 4;
 
 type RoomContextValue = {
   loading: boolean;
@@ -280,10 +299,7 @@ export function RoomProvider({
         const text = raw.trim().slice(0, SHOUT_MAX);
         if (!memberId || !text) return;
         const key = Date.now() + Math.random();
-        setShouts((prev) => [...prev, { key, memberId, text }]);
-        window.setTimeout(() => {
-          setShouts((prev) => prev.filter((x) => x.key !== key));
-        }, SHOUT_MS);
+        setShouts((prev) => [...prev, { key, memberId, text, left: SHOUT_MS }].slice(-SHOUT_KEEP));
       })
       .subscribe((status) => {
         if (status === "SUBSCRIBED") resync();
@@ -364,6 +380,34 @@ export function RoomProvider({
     () => members.find((m) => m.user_id === userId) ?? null,
     [members, userId],
   );
+
+  /**
+   * A line's time runs only while the room is actually on screen, so one that
+   * arrives while a phone is in a pocket is still there to be read when it
+   * comes back out. Hidden, the clock simply stops.
+   */
+  const anyShouts = shouts.length > 0;
+  useEffect(() => {
+    if (!anyShouts) return;
+    const TICK = 250;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState !== "visible") return;
+      setShouts((prev) => {
+        const next: Shout[] = [];
+        for (const s of prev) {
+          const left = s.left - TICK;
+          if (left > 0) {
+            next.push({ ...s, left });
+          } else if (!s.leaving) {
+            next.push({ ...s, leaving: true, left: SHOUT_FADE_MS });
+          }
+          // Faded out: it just does not come along.
+        }
+        return next;
+      });
+    }, TICK);
+    return () => clearInterval(timer);
+  }, [anyShouts]);
 
   /**
    * Say something to the room. It goes out over the socket and is gone when

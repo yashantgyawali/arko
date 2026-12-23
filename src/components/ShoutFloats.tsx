@@ -25,8 +25,8 @@ export function ShoutFloats({ anchor = "stage" }: { anchor?: "stage" | "screen" 
         return (
           <span
             key={s.key}
-            className="shout-float"
-            style={{ animationDelay: `${Math.floor(r * 90)}ms` }}
+            className={s.leaving ? "shout-float is-leaving" : "shout-float"}
+            style={s.leaving ? undefined : { animationDelay: `${Math.floor(r * 90)}ms` }}
           >
             <b className="shout-who">{name}</b>
             <span className="shout-said">{s.text}</span>

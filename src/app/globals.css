@@ -2350,7 +2350,13 @@ body:has(.guest-shell) .lights-rail {
   border: 1.5px solid rgba(255, 255, 255, 0.14);
   backdrop-filter: blur(6px);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
-  animation: nShoutUp 7s ease-out both;
+  animation: nShoutIn 0.34s ease-out both;
+}
+/* It holds still once it is up. Going is its own animation, run when the
+   line's time is actually up rather than on a timer of its own, so a line
+   nobody could see is not quietly fading while they are not looking. */
+.shout-float.is-leaving {
+  animation: nShoutOut 0.6s ease-in both;
 }
 .shout-who {
   align-self: flex-end;
@@ -2367,34 +2373,46 @@ body:has(.guest-shell) .lights-rail {
   color: var(--paper);
   overflow-wrap: anywhere;
 }
-@keyframes nShoutUp {
-  0% {
+@keyframes nShoutIn {
+  from {
     opacity: 0;
-    transform: translateY(16px) scale(0.92);
+    transform: translateY(14px) scale(0.92);
   }
-  7% {
+  to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: none;
   }
-  80% {
+}
+@keyframes nShoutOut {
+  from {
     opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
     transform: translateY(-26px);
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-48px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .shout-float {
-    animation: nShoutHold 7s linear both;
+    animation: nShoutInHold 0.34s linear both;
   }
-  @keyframes nShoutHold {
-    0%,
-    88% {
+  .shout-float.is-leaving {
+    animation: nShoutOutHold 0.6s linear both;
+  }
+  @keyframes nShoutInHold {
+    from {
+      opacity: 0;
+    }
+    to {
       opacity: 1;
     }
-    100% {
+  }
+  @keyframes nShoutOutHold {
+    from {
+      opacity: 1;
+    }
+    to {
       opacity: 0;
     }
   }
