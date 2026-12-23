@@ -29,6 +29,7 @@ import { VoteFlights } from "@/components/host/VoteFlights";
 import { usePowerupNews } from "@/lib/use-powerup-news";
 import { Karaoke } from "@/components/host/Karaoke";
 import { LoveFloats } from "@/components/LoveFloats";
+import { ShoutFloats } from "@/components/ShoutFloats";
 import { RoomFaces, RoomPeople } from "@/components/RoomPeople";
 
 /** Whether this host wants the words on the video. */
@@ -325,6 +326,8 @@ export function HostConsole() {
               also tell every guest's clock what happened. */}
           <div className="stage-shield" aria-hidden="true" />
           <LoveFloats />
+
+          <ShoutFloats />
           {/* On the stage rather than beside it, so the room sees it on the
               big screen too. */}
           {powerupNews && (

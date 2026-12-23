@@ -9,6 +9,7 @@ import { VoteMeter } from "@/components/VoteMeter";
 import { Logo } from "@/components/Logo";
 import { LyricsTicker } from "@/components/guest/LyricsTicker";
 import { LoveFloats } from "@/components/LoveFloats";
+import { ShoutBox } from "@/components/ShoutBox";
 import { GuestAudioKey, GuestAudioNudge } from "@/components/guest/GuestAudio";
 import { TitleIcon } from "@/components/TitleIcon";
 import { TrackHead } from "@/components/TrackHead";
@@ -115,6 +116,8 @@ export function NowPlaying() {
                 "linear-gradient(to top, rgba(19,13,1,.95), rgba(19,13,1,.58) 44%, rgba(19,13,1,.14) 78%, rgba(19,13,1,0) 93%)",
             }}
           />
+
+          <ShoutBox />
 
           <GuestAudioNudge />
 

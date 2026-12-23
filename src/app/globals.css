@@ -2310,3 +2310,159 @@ body:has(.guest-shell) .lights-rail {
   opacity: 0.5;
   cursor: default;
 }
+
+/* ---- Saying something ---------------------------------------------------
+   Said out loud rather than written down: a line goes up over the song and
+   is gone. Hearts keep the right-hand lane, so these take the left and the
+   two never collide. */
+.shout-floats {
+  position: absolute;
+  /* Down the right, in the band above the lane the hearts rise through and
+     well clear of the song's own title at the foot of the artwork. */
+  left: 38%;
+  right: 0;
+  top: 54px;
+  bottom: 54%;
+  z-index: 6;
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-start;
+  align-items: flex-end;
+  gap: 6px;
+  padding-right: 12px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.shout-floats.is-screen {
+  position: fixed;
+  left: 34%;
+  top: 130px;
+  bottom: 54%;
+}
+.shout-float {
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 7px 11px 8px;
+  border-radius: 14px 14px 4px 14px;
+  background: rgba(19, 13, 1, 0.82);
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  animation: nShoutUp 7s ease-out both;
+}
+.shout-who {
+  align-self: flex-end;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 10.5px;
+  letter-spacing: 0.01em;
+  color: var(--yellow);
+}
+.shout-said {
+  font-size: 13.5px;
+  line-height: 1.3;
+  font-weight: 600;
+  color: var(--paper);
+  overflow-wrap: anywhere;
+}
+@keyframes nShoutUp {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.92);
+  }
+  7% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  80% {
+    opacity: 1;
+    transform: translateY(-26px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-48px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shout-float {
+    animation: nShoutHold 7s linear both;
+  }
+  @keyframes nShoutHold {
+    0%,
+    88% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+}
+
+/* The key sits where a thumb already is, at the foot of the artwork, rather
+   than up in the pill with the things you reach for less often. */
+.shout-key,
+.shout-box {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 7;
+}
+.shout-key {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1.5px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  background: rgba(19, 13, 1, 0.6);
+  backdrop-filter: blur(6px);
+  color: var(--paper);
+  cursor: pointer;
+}
+.shout-key:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.shout-box {
+  left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 5px 5px 13px;
+  border: 1.5px solid rgba(255, 255, 255, 0.3);
+  border-radius: 26px;
+  background: rgba(19, 13, 1, 0.84);
+  backdrop-filter: blur(8px);
+}
+.shout-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 7px 0;
+  border: 0;
+  background: transparent;
+  color: var(--paper);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+}
+.shout-input::placeholder {
+  color: rgba(255, 255, 255, 0.46);
+  font-weight: 600;
+}
+.shout-input:focus {
+  outline: none;
+}
+.shout-send {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 50%;
+  background: var(--yellow);
+  color: var(--ink);
+  cursor: pointer;
+}

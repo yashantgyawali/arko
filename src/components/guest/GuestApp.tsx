@@ -8,6 +8,7 @@ import { inviteLink, thumb } from "@/lib/format";
 import { forgetRoom } from "@/lib/saved-room";
 import type { Track } from "@/lib/catalog";
 import { NowPlaying } from "@/components/guest/NowPlaying";
+import { ShoutFloats } from "@/components/ShoutFloats";
 import { GuestAudioProvider } from "@/components/guest/GuestAudio";
 import { AddSong } from "@/components/guest/AddSong";
 import { RoomTab } from "@/components/guest/RoomTab";
@@ -129,6 +130,8 @@ export function GuestApp() {
         {screen === "room" && <RoomTab onShare={shareInvite} onLeave={leave} />}
         {screen === "vote" && <NowPlaying />}
         {screen === "search" && <AddSong onAdded={onAdded} />}
+
+        <ShoutFloats anchor="screen" />
 
         <TabBar screen={screen} onChange={setScreen} />
 

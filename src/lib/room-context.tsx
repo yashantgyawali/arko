@@ -2,11 +2,14 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
+import type { RealtimeChannel } from "@supabase/supabase-js";
 import { useRouter } from "next/navigation";
 import { upNextOrder } from "@/lib/derive";
 import { songElapsedS } from "@/lib/format";
@@ -25,6 +28,12 @@ export type LoveRow = Database["public"]["Tables"]["loves"]["Row"];
 /** One heart on its way up the screen. Keyed rather than identified: the
  *  same person can set two going and they animate separately. */
 export type LoveFloat = { key: number; memberId: string };
+/** Something somebody said out loud. Never stored, never looked up again. */
+export type Shout = { key: number; memberId: string; text: string };
+/** Long enough for a line, short enough to read as it goes past. */
+export const SHOUT_MAX = 80;
+/** How long one stays on screen. */
+const SHOUT_MS = 7000;
 
 type RoomContextValue = {
   loading: boolean;
@@ -38,6 +47,8 @@ type RoomContextValue = {
   shields: ShieldRow[];
   loves: LoveRow[];
   loveFloats: LoveFloat[];
+  shouts: Shout[];
+  sendShout: (text: string) => void;
   myMember: MemberRow | null;
   nowPlaying: QueueItemRow | null;
   queued: QueueItemRow[];
@@ -77,6 +88,8 @@ export function RoomProvider({
   const [shields, setShields] = useState<ShieldRow[]>([]);
   const [loves, setLoves] = useState<LoveRow[]>([]);
   const [loveFloats, setLoveFloats] = useState<LoveFloat[]>([]);
+  const [shouts, setShouts] = useState<Shout[]>([]);
+  const channelRef = useRef<RealtimeChannel | null>(null);
   const [elapsedS, setElapsedS] = useState(0);
 
   // initial fetch + auth error surfacing
@@ -175,7 +188,7 @@ export function RoomProvider({
     }
 
     const channel = supabase
-      .channel(`room:${id}`)
+      .channel(`room:${id}`, { config: { broadcast: { self: true } } })
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "rooms", filter: `id=eq.${id}` },
@@ -251,9 +264,32 @@ export function RoomProvider({
           }, 2600);
         },
       )
+      /**
+       * Said out loud, not written down. This rides the socket on its own
+       * rather than going through a table: there is nothing to store, nothing
+       * to come back to, and nothing anybody has to clear up afterwards.
+       *
+       * Only who said it travels, never their name. Everyone already holds
+       * the room's list of people and looks the name up there, so nobody can
+       * put words in somebody else's mouth.
+       */
+      .on("broadcast", { event: "shout" }, ({ payload }) => {
+        const said = payload as { memberId?: unknown; text?: unknown } | null;
+        const memberId = typeof said?.memberId === "string" ? said.memberId : null;
+        const raw = typeof said?.text === "string" ? said.text : "";
+        const text = raw.trim().slice(0, SHOUT_MAX);
+        if (!memberId || !text) return;
+        const key = Date.now() + Math.random();
+        setShouts((prev) => [...prev, { key, memberId, text }]);
+        window.setTimeout(() => {
+          setShouts((prev) => prev.filter((x) => x.key !== key));
+        }, SHOUT_MS);
+      })
       .subscribe((status) => {
         if (status === "SUBSCRIBED") resync();
       });
+
+    channelRef.current = channel;
 
     // Belt and suspenders: some mobile browsers fire visibility/online events
     // well before the socket itself notices it dropped. Resync eagerly rather
@@ -270,6 +306,7 @@ export function RoomProvider({
       document.removeEventListener("visibilitychange", onWake);
       window.removeEventListener("focus", onWake);
       window.removeEventListener("online", onWake);
+      channelRef.current = null;
       supabase.removeChannel(channel);
     };
   }, [roomId]);
@@ -326,6 +363,26 @@ export function RoomProvider({
   const myMember = useMemo(
     () => members.find((m) => m.user_id === userId) ?? null,
     [members, userId],
+  );
+
+  /**
+   * Say something to the room. It goes out over the socket and is gone when
+   * it fades: nothing is written down, so there is no history to scroll back
+   * through and nothing to delete.
+   */
+  const sayAs = myMember?.id ?? null;
+  const sendShout = useCallback(
+    (text: string) => {
+      const said = text.trim().slice(0, SHOUT_MAX);
+      const channel = channelRef.current;
+      if (!said || !channel || !sayAs) return;
+      channel.send({
+        type: "broadcast",
+        event: "shout",
+        payload: { memberId: sayAs, text: said },
+      });
+    },
+    [sayAs],
   );
   // Must actually be playing. resync() fetches the room and the queue as three
   // separate statements, so the two can straddle an advance and briefly
@@ -402,6 +459,8 @@ export function RoomProvider({
     shields,
     loves,
     loveFloats,
+    shouts,
+    sendShout,
     myMember,
     nowPlaying,
     queued,
