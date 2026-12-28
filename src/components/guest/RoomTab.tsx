@@ -58,9 +58,11 @@ export function RoomTab({ onShare, onLeave }: { onShare: () => void; onLeave: ()
 
         {/* Who turned up, before anything else on the page. The host has had
             these faces in their bar all along; there was no way for anyone
-            else in the room to see them. */}
+            else in the room to see them. Says "playing" rather than "in the
+            room" because the host is in the room and is not one of these:
+            they are the speakers, and no song is counted against them. */}
         <div style={{ marginTop: 10, marginLeft: -11 }}>
-          <RoomFaces onOpen={() => setPeople(true)} max={6} label="in the room" />
+          <RoomFaces onOpen={() => setPeople(true)} max={6} label="playing" />
         </div>
 
         <button

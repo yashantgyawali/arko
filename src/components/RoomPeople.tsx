@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { removeMember, setCanListen } from "@/lib/actions";
 import { useRoomContext, type MemberRow } from "@/lib/room-context";
+import { roomSize } from "@/lib/format";
 import { Avatar } from "@/components/Avatar";
 
 /**
@@ -13,6 +14,20 @@ import { Avatar } from "@/components/Avatar";
  * they join from a second device, and with no account identity there is
  * nothing to dedupe against automatically.
  */
+/**
+ * How many are playing, and whether the one reading is one of them.
+ *
+ * The host is left out of the count everywhere a number appears, because
+ * they are the speakers rather than a vote, and the thresholds have always
+ * counted them that way. A list that said eight while a song needed four
+ * of seven to go was quietly telling two different stories.
+ */
+function playerLine(players: number, youPlay: boolean): string {
+  if (players === 0) return youPlay ? "Just you so far." : "Nobody else yet.";
+  const people = players === 1 ? "1 person" : `${players} people`;
+  return youPlay ? `${people}, you included.` : `${people}, not counting you.`;
+}
+
 export function RoomPeople({ onClose }: { onClose: () => void }) {
   const { room, members, myMember, listeningIds } = useRoomContext();
   const canRemove = !!myMember?.is_host;
@@ -62,7 +77,7 @@ export function RoomPeople({ onClose }: { onClose: () => void }) {
           </button>
         </div>
         <div style={{ marginTop: 4, fontSize: 13, color: "var(--brown)" }}>
-          {members.length === 1 ? "Just you so far." : `${members.length} people, you included.`}
+          {playerLine(roomSize(members), !myMember?.is_host)}
         </div>
 
         {error && (
@@ -212,20 +227,23 @@ export function RoomFaces({
   label?: string;
 }) {
   const { members } = useRoomContext();
-  if (members.length === 0) return null;
+  // Players, so the faces and the number agree with each other and with the
+  // threshold. The host is the speakers, not a vote.
+  const players = members.filter((m) => !m.is_host);
+  if (players.length === 0) return null;
   return (
     <button
       onClick={onOpen}
       className="console-faces"
-      aria-label={`${members.length} in the room. Open the list.`}
+      aria-label={`${players.length} playing. Open the list.`}
       title="Who's in the room"
     >
-      {members.slice(0, max).map((m) => (
+      {players.slice(0, max).map((m) => (
         <span key={m.id} className="console-face">
           <Avatar avatar={m.avatar} name={m.display_name} size={30} />
         </span>
       ))}
-      <span className="console-count">{members.length}</span>
+      <span className="console-count">{players.length}</span>
       {label && <span className="console-faces-label">{label}</span>}
     </button>
   );

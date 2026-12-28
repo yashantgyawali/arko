@@ -265,10 +265,10 @@ export function HostConsole() {
         <Logo height={26} />
         <div className="console-bar-name">{room.name}</div>
 
-        {/* Everyone, the host included. This used to count with roomSize,
-            which leaves the host out because they are the speakers rather
-            than a vote, and the bar ended up showing four faces over the
-            number three. The threshold has its own places to say that. */}
+        {/* The players, which is everybody but the host. The faces and the
+            number are drawn from the same list, so the bar cannot show four
+            faces over the number three the way it once did, and the count
+            here agrees with the one a song is actually judged against. */}
         <RoomFaces onOpen={() => setShowMembers(true)} />
 
         <button onClick={copyInvite} className="console-code" title="Copy the invite link">
