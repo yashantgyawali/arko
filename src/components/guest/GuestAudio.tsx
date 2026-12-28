@@ -66,7 +66,7 @@ const GuestAudioCtx = createContext<GuestAudioState | null>(null);
  * until it is switched off, and songs are handed to it as they come.
  */
 export function GuestAudioProvider({ children }: { children: React.ReactNode }) {
-  const { room, myMember, nowPlaying, isPaused } = useRoomContext();
+  const { room, myMember, nowPlaying, isPaused, reportListening } = useRoomContext();
   const canListen = !!myMember?.can_listen;
 
   /**
@@ -79,6 +79,11 @@ export function GuestAudioProvider({ children }: { children: React.ReactNode }) 
   const endTimerRef = useRef<number | null>(null);
   const playFromRef = useRef<((id: string, fromTop?: boolean) => void) | null>(null);
   const [listening, setListening] = useState(false);
+  // The host granted the sound; whether it is actually on is this, and only
+  // this device knows it. Say so, so the host is not left guessing.
+  useEffect(() => {
+    reportListening(listening);
+  }, [listening, reportListening]);
   // Which song failed, rather than a bare flag. A new song is not stuck just
   // because the one before it was, and this way nothing has to reach in and
   // clear it when the queue moves on.

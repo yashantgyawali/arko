@@ -14,7 +14,7 @@ import { Avatar } from "@/components/Avatar";
  * nothing to dedupe against automatically.
  */
 export function RoomPeople({ onClose }: { onClose: () => void }) {
-  const { room, members, myMember } = useRoomContext();
+  const { room, members, myMember, listeningIds } = useRoomContext();
   const canRemove = !!myMember?.is_host;
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -92,7 +92,16 @@ export function RoomPeople({ onClose }: { onClose: () => void }) {
                   <div style={{ fontSize: 12, color: "var(--brown)" }}>
                     {m.songs_added === 1 ? "1 song added" : `${m.songs_added} songs added`}
                     {m.can_listen && !m.is_host && (
-                      <span style={{ color: "var(--holly)", fontWeight: 700 }}> · has the sound</span>
+                      // Granted and actually playing are different things, and
+                      // only their own device knows the second one.
+                      listeningIds.includes(m.id) ? (
+                        <span style={{ color: "var(--holly)", fontWeight: 700 }}> · listening now</span>
+                      ) : (
+                        <span style={{ color: "var(--brown)", fontWeight: 700 }}>
+                          {" "}
+                          · has the sound, not turned on
+                        </span>
+                      )
                     )}
                   </div>
                 </div>

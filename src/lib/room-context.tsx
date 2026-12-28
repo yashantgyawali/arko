@@ -68,6 +68,10 @@ type RoomContextValue = {
   loveFloats: LoveFloat[];
   shouts: Shout[];
   sendShout: (text: string) => void;
+  /** Members whose own device is playing the song right now. */
+  listeningIds: string[];
+  /** Say whether this device is playing the song, for the host to see. */
+  reportListening: (on: boolean) => void;
   myMember: MemberRow | null;
   nowPlaying: QueueItemRow | null;
   queued: QueueItemRow[];
@@ -109,6 +113,15 @@ export function RoomProvider({
   const [loveFloats, setLoveFloats] = useState<LoveFloat[]>([]);
   const [shouts, setShouts] = useState<Shout[]>([]);
   const channelRef = useRef<RealtimeChannel | null>(null);
+  const [listeningIds, setListeningIds] = useState<string[]>([]);
+  /**
+   * What this device is telling the room about itself. A ref because it has
+   * to survive the channel being rebuilt and be ready the moment it joins.
+   */
+  const presenceRef = useRef<{ memberId: string | null; listening: boolean }>({
+    memberId: null,
+    listening: false,
+  });
   const [elapsedS, setElapsedS] = useState(0);
 
   // initial fetch + auth error surfacing
@@ -301,8 +314,31 @@ export function RoomProvider({
         const key = Date.now() + Math.random();
         setShouts((prev) => [...prev, { key, memberId, text, left: SHOUT_MS }].slice(-SHOUT_KEEP));
       })
+      /**
+       * Who is actually playing the song on their own device.
+       *
+       * Presence rather than a column: it is about a device being here and
+       * switched on this second, not a fact about a person. It clears itself
+       * when a tab closes or a phone drops off, so the host is never told
+       * somebody is listening when they shut the lid an hour ago.
+       */
+      .on("presence", { event: "sync" }, () => {
+        const state = channel.presenceState<{ memberId?: string; listening?: boolean }>();
+        const on = new Set<string>();
+        for (const entries of Object.values(state)) {
+          for (const e of entries) {
+            if (e.listening && typeof e.memberId === "string") on.add(e.memberId);
+          }
+        }
+        const next = Array.from(on).sort();
+        setListeningIds((prev) =>
+          prev.length === next.length && prev.every((x, i) => x === next[i]) ? prev : next,
+        );
+      })
       .subscribe((status) => {
-        if (status === "SUBSCRIBED") resync();
+        if (status !== "SUBSCRIBED") return;
+        resync();
+        if (presenceRef.current.memberId) channel.track(presenceRef.current);
       });
 
     channelRef.current = channel;
@@ -410,11 +446,25 @@ export function RoomProvider({
   }, [anyShouts]);
 
   /**
+   * Tell the room whether this device is playing the song. The host reads it
+   * off presence, so it says what is true now rather than what was allowed
+   * once.
+   */
+  const reportListening = useCallback((on: boolean) => {
+    presenceRef.current = { ...presenceRef.current, listening: on };
+    if (presenceRef.current.memberId) void channelRef.current?.track(presenceRef.current);
+  }, []);
+
+  /**
    * Say something to the room. It goes out over the socket and is gone when
    * it fades: nothing is written down, so there is no history to scroll back
    * through and nothing to delete.
    */
   const sayAs = myMember?.id ?? null;
+  useEffect(() => {
+    presenceRef.current = { ...presenceRef.current, memberId: sayAs };
+    if (sayAs) void channelRef.current?.track(presenceRef.current);
+  }, [sayAs]);
   const sendShout = useCallback(
     (text: string) => {
       const said = text.trim().slice(0, SHOUT_MAX);
@@ -505,6 +555,8 @@ export function RoomProvider({
     loveFloats,
     shouts,
     sendShout,
+    listeningIds,
+    reportListening,
     myMember,
     nowPlaying,
     queued,
