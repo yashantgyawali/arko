@@ -60,13 +60,31 @@ function svgFor(seed: string): string {
     scale: 78,
   };
   const which = (parseInt(seed.split(".")[0], 10) || 0) % 3;
-  const svg = (
+  const raw = (
     which === 0
       ? createAvatar(notionistsNeutral, opts)
       : which === 1
         ? createAvatar(croodlesNeutral, opts)
         : createAvatar(loreleiNeutral, opts)
   ).toString();
+
+  /**
+   * Every set names its mask `viewboxMask`, the same id each time, and each
+   * face carries its own copy. Put two on a page and the ids collide: a
+   * browser resolves `url(#viewboxMask)` to the first one in the document,
+   * so every face after the first is cut out by the first one's mask.
+   *
+   * The masks are not interchangeable. Each is a rounded square the size of
+   * its own set's viewBox, and the three sets do not agree on that size:
+   * 560, 128 and 600. Two of them are close enough that swapping them shows
+   * nothing, but a 128-unit face wearing a 560-unit mask has that mask's
+   * corner sweeping clear across it, and comes out as a wedge with a curved
+   * side and no face in it. Which face breaks depends on what order they
+   * happen to be in, so it looks intermittent and follows nobody.
+   *
+   * The seed makes it unique: same face, same id, every render.
+   */
+  const svg = raw.replaceAll("viewboxMask", `arko-mask-${seed.replaceAll(".", "-")}`);
 
   if (drawn.size >= MAX_CACHED) drawn.clear();
   drawn.set(seed, svg);
