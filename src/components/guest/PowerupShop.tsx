@@ -54,7 +54,7 @@ const CARDS: Card[] = [
   {
     kind: "shield-one",
     name: "Shield one",
-    line: "Pick somebody. Their next Nein on your song bounces off.",
+    line: "Pick somebody. Their next Nein on your song bounces off. One shield works per song.",
     cost: SHIELD_ONE_COST,
     icon: "gloves",
     ink: "#2f6b4f",
@@ -63,7 +63,7 @@ const CARDS: Card[] = [
   {
     kind: "shield-any",
     name: "Shield any",
-    line: "The next Nein on your song bounces off. Whoever threw it.",
+    line: "The next Nein on your song bounces off. Whoever threw it. One shield works per song.",
     cost: SHIELD_ANY_COST,
     icon: "gate",
     ink: "#8a4f9e",
@@ -248,6 +248,7 @@ export function PowerupShop({ onClose }: { onClose: () => void }) {
                   : "anyone",
               )
               .join(", ")}
+            {held.length > 1 && ". One of them works per song, the rest keep."}
             .
           </div>
         )}
