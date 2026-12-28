@@ -104,7 +104,7 @@ export function HostConsole() {
     return () => clearTimeout(t);
   }, [copied]);
 
-  const { containerRef, loadVideo, play, pause, stop, resume, needsTap } = useYouTubePlayer(
+  const { containerRef, loadVideo, play, pause, stop, resume, setCaptions, needsTap } = useYouTubePlayer(
     () => {
       // lastLoadedRef, not nowPlaying: this reports the end of the song the
       // player was actually playing. Reading nowPlaying here would name
@@ -162,6 +162,16 @@ export function HostConsole() {
   // applies to the player wherever the audio is actually coming from. Acts
   // only on a change: re-issuing play() on every render would fight the
   // blocked-autoplay prompt.
+  /**
+   * YouTube's own subtitles. Off to start with, and off again for each new
+   * song unless the host has asked for them, because a lyric video with
+   * subtitles over the top of it is unreadable.
+   */
+  const [cc, setCc] = useState(false);
+  useEffect(() => {
+    setCaptions(cc);
+  }, [cc, nowPlaying?.video_id, setCaptions]);
+
   const wasPausedRef = useRef<boolean | null>(null);
   useEffect(() => {
     if (wasPausedRef.current === null) {
@@ -387,6 +397,22 @@ export function HostConsole() {
                   aria-pressed={karaoke}
                 >
                   {karaoke ? "Hide lyrics" : "See lyrics"}
+                </button>
+                <button
+                  onClick={() => {
+                    const on = !cc;
+                    setCc(on);
+                    setCaptions(on);
+                  }}
+                  className={cc ? "stage-lyrics stage-lyrics-on" : "stage-lyrics"}
+                  aria-pressed={cc}
+                  title={
+                    cc
+                      ? "Turn YouTube's own subtitles off"
+                      : "Turn YouTube's own subtitles on"
+                  }
+                >
+                  CC
                 </button>
                 </div>
 
@@ -661,8 +687,19 @@ function SettingsPanel({
   }
 
   return (
-    <div style={{ position: "fixed", inset: 0, zIndex: 60, background: "rgba(19,13,1,.5)", display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
-      <div className="card-thick" style={{ padding: 26, width: "100%", maxWidth: 420, boxShadow: "8px 8px 0 0 var(--yellow)" }}>
+    <div
+      // Tapping the dark closes it, the way the stats panel already does.
+      // Not mid-save, though: that would walk out on a write in flight.
+      onClick={() => {
+        if (!busy) onClose();
+      }}
+      style={{ position: "fixed", inset: 0, zIndex: 60, background: "rgba(19,13,1,.5)", display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="card-thick"
+        style={{ padding: 26, width: "100%", maxWidth: 420, boxShadow: "8px 8px 0 0 var(--yellow)" }}
+      >
         <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 22 }}>Room settings</div>
 
         <div style={{ marginTop: 20, fontWeight: 700, fontSize: 14, marginBottom: 8 }}>Room name</div>

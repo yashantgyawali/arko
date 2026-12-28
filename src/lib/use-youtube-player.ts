@@ -11,6 +11,8 @@ type YTPlayer = {
   stopVideo: () => void;
   seekTo: (seconds: number, allowSeekAhead: boolean) => void;
   getCurrentTime: () => number;
+  loadModule: (name: string) => void;
+  unloadModule: (name: string) => void;
   destroy: () => void;
 };
 
@@ -153,6 +155,12 @@ export function useYouTubePlayer(onEnded: () => void, onError?: (code: number) =
           controls: 0,
           disablekb: 1,
           fs: 0,
+          // Left out, this follows the host's own YouTube account setting,
+          // so a host who likes subtitles gets them burned over the video on
+          // the big screen with no way to reach YouTube's own button: the
+          // controls are off so nobody can scrub. Off here, and the stage
+          // has a key of its own for turning them on.
+          cc_load_policy: 0,
         },
         events: {
           onReady: () => {
@@ -284,5 +292,33 @@ export function useYouTubePlayer(onEnded: () => void, onError?: (code: number) =
     if (readyRef.current) callWhenReady(() => playerRef.current, (p) => p.stopVideo());
   }, [clearWatchdog]);
 
-  return { containerRef, loadVideo, play, pause, stop, resume, seekTo, currentTime, isPlaying, needsTap };
+  /**
+   * YouTube's own subtitles, on or off.
+   *
+   * The player is built with no controls, so YouTube's CC button is not
+   * there to press. This is the way to it.
+   */
+  const setCaptions = useCallback((on: boolean) => {
+    callWhenReady(
+      () => playerRef.current,
+      (p) => {
+        if (on) p.loadModule?.("captions");
+        else p.unloadModule?.("captions");
+      },
+    );
+  }, []);
+
+  return {
+    containerRef,
+    loadVideo,
+    play,
+    pause,
+    stop,
+    resume,
+    seekTo,
+    currentTime,
+    setCaptions,
+    isPlaying,
+    needsTap,
+  };
 }
