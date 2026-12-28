@@ -132,7 +132,23 @@ export function Avatar({
       role="img"
       aria-label={name}
       className="face-idle"
-      style={{ display: "block", flex: "none", width: size, height: size, ...idleTiming(seed) }}
+      style={{
+        display: "block",
+        flex: "none",
+        width: size,
+        height: size,
+        // The circle is cut here, in CSS, and not left to the drawing.
+        //
+        // Each set rounds its own corners with a mask it keeps inside the
+        // picture and points at by name. That name has to be found again at
+        // the moment of drawing, and a name is a fragile thing to depend on
+        // for something as basic as being round: there is one per face on a
+        // page full of faces, and a face that cannot find its own comes out
+        // square. Cutting it here needs nothing found and nothing matched.
+        borderRadius: "50%",
+        overflow: "hidden",
+        ...idleTiming(seed),
+      }}
       // DiceBear builds this string from a fixed set of shapes and the
       // colours above. Nothing a member typed reaches it: the seed is four
       // numbers, checked here and again by the database.
