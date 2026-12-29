@@ -2305,6 +2305,15 @@ body:has(.guest-shell) .lights-rail {
   color: var(--brown);
 }
 
+/* A search field draws a clear button of its own, and this one already has
+   one that matches the rest of the app. Two crosses side by side, one of
+   them a stranger's blue, is the browser's idea rather than ours. */
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
 /* Where you are, asked on the way in. Two cards rather than a dropdown:
    it is a choice between two places, and both deserve to be read. */
 .where-ask {

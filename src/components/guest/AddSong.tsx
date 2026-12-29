@@ -15,6 +15,34 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "playlist", label: "My playlist" },
 ];
 
+/**
+ * Drawn, not typed.
+ *
+ * These were the characters + and the tick, and a character sits wherever
+ * its font decides to put it: the plus hangs off the maths line, well above
+ * the middle of the line it is given, so centring the line still left it
+ * sitting high in its circle. A drawing has no opinion of its own. These are
+ * struck through the middle of their box and land in the middle of the
+ * button.
+ */
+function PlusMark() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         strokeWidth="3" strokeLinecap="round" aria-hidden="true">
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  );
+}
+
+function TickMark() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 13l4.5 4.5L19 7" />
+    </svg>
+  );
+}
+
 export function AddSong({ onAdded }: { onAdded: (track: Track) => void }) {
   const { room, queue, nowPlaying } = useRoomContext();
   const [query, setQuery] = useState("");
@@ -289,7 +317,6 @@ export function AddSong({ onAdded }: { onAdded: (track: Track) => void }) {
                     width: 44,
                     height: 44,
                     borderRadius: 999,
-                    fontSize: 20,
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -297,7 +324,7 @@ export function AddSong({ onAdded }: { onAdded: (track: Track) => void }) {
                     color: "var(--ink)",
                   }}
                 >
-                  {inQueue ? "✓" : "+"}
+                  {inQueue ? <TickMark /> : <PlusMark />}
                 </button>
               </div>
             );
