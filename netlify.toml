@@ -1,0 +1,7 @@
+# Netlify can't switch off the project's netlify.app subdomain, so send it to
+# the real domain. Only this exact host matches; deploy previews are untouched.
+[[redirects]]
+  from = "https://arkogana.netlify.app/*"
+  to = "https://arkogana.tumlet.com/:splat"
+  status = 301
+  force = true
