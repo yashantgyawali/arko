@@ -40,6 +40,17 @@ type GuestAudioState = {
   listening: boolean;
   /** Autoplay was blocked, or the player never showed up. */
   stuck: boolean;
+  /**
+   * Asked for a tap, got one, and still nothing is playing.
+   *
+   * A tap answers the ordinary case, which is a phone refusing to start
+   * sound nobody asked for. When it does not, the song is not being
+   * blocked by the phone but by the browser: hardened ones, and ad
+   * blockers, stop the player loading at all, and YouTube draws its own
+   * error inside a frame we cannot see into and tells us nothing. Asking
+   * for a second tap would be asking for something that cannot work.
+   */
+  blocked: boolean;
   toggle: () => void;
   retry: () => void;
 };
@@ -290,8 +301,15 @@ export function GuestAudioProvider({ children }: { children: React.ReactNode }) 
   }, [isPaused, listening, videoId, stop, clearVerifiers]);
 
 
+  // Which song this person has already given the tap we asked for. Held as
+  // the song rather than a flag so a new one starts fresh on its own,
+  // without an effect to clear it: a new song is a new chance for the
+  // player to come good.
+  const [tappedFor, setTappedFor] = useState<string | null>(null);
+
   const toggle = useCallback(() => {
     setFailedFor(null);
+    setTappedFor(null);
     setListening((on) => {
       if (on) {
         clearVerifiers();
@@ -302,6 +320,7 @@ export function GuestAudioProvider({ children }: { children: React.ReactNode }) 
   }, [stop, clearVerifiers]);
 
   const retry = useCallback(() => {
+    setTappedFor(videoId);
     setFailedFor(null);
     if (videoId) playFrom(videoId);
     resume();
@@ -312,6 +331,7 @@ export function GuestAudioProvider({ children }: { children: React.ReactNode }) 
     available: !!room && !!nowPlaying && canListen,
     listening,
     stuck: listening && (needsTap || failed),
+    blocked: listening && !!videoId && tappedFor === videoId && (needsTap || failed),
     toggle,
     retry,
   };
@@ -334,6 +354,7 @@ function useGuestAudioState(): GuestAudioState {
       available: false,
       listening: false,
       stuck: false,
+      blocked: false,
       toggle: () => {},
       retry: () => {},
     }
@@ -359,8 +380,18 @@ export function GuestAudioKey() {
 
 /** Shown only when the browser held the sound back and wants a real tap. */
 export function GuestAudioNudge() {
-  const { available, stuck, retry } = useGuestAudioState();
+  const { available, stuck, blocked, retry } = useGuestAudioState();
   if (!available || !stuck) return null;
+  if (blocked) {
+    // Not a button. There is nothing left for a tap to do here, and one
+    // that does nothing is worse than a sentence that explains itself.
+    return (
+      <div className="guest-audio-nudge is-blocked" role="status">
+        Your browser is blocking YouTube.
+        <span>Turn tracking protection off for this site, or open it in another browser.</span>
+      </div>
+    );
+  }
   return (
     <button className="guest-audio-nudge" onClick={retry}>
       Tap to hear it

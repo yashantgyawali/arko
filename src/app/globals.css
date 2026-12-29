@@ -2283,6 +2283,28 @@ body:has(.guest-shell) .lights-rail {
   white-space: nowrap;
 }
 
+/* When a tap has already been tried and the song still will not start, the
+   nudge stops being a button and becomes a sentence. It needs the room to
+   say why, so it wraps and sits across the frame rather than on one line. */
+.guest-audio-nudge.is-blocked {
+  left: 12px;
+  cursor: default;
+  white-space: normal;
+  text-align: left;
+  line-height: 1.3;
+  /* Keeps the yellow of the prompt it replaces. A warning that fades into
+     the artwork behind it is no warning at all. */
+}
+
+.guest-audio-nudge.is-blocked span {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 11px;
+  color: var(--brown);
+}
+
 /* The host's switch for handing it out, in the people list. */
 .sound-key {
   flex: none;
