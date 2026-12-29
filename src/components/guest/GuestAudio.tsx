@@ -339,7 +339,24 @@ export function GuestAudioProvider({ children }: { children: React.ReactNode }) 
   return (
     <GuestAudioCtx.Provider value={value}>
       {children}
-      {listening && (
+      {canListen && (
+        /**
+         * Built as soon as the sound is granted, not when it is switched on.
+         *
+         * A browser only lets a page start audio off the back of a tap, and
+         * it holds that permission open for a few seconds. This used to be
+         * built by the tap itself, and the first build is the slow one: the
+         * YouTube script has to be fetched and the player assembled before
+         * anything can be asked to play. On a phone on a slow line that took
+         * longer than the few seconds the tap was worth, so the request to
+         * play arrived after the permission had lapsed and was refused in
+         * silence. Switching off and on again worked because the second
+         * build had the script already and came in under the wire. That is
+         * the mute-and-unmute everybody learned to do.
+         *
+         * Built up front it is sitting ready and empty, playing nothing,
+         * and the tap only has to say go.
+         */
         <div className="guest-audio" aria-hidden="true">
           <div ref={containerRef} />
         </div>
