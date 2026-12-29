@@ -289,7 +289,12 @@ export type Database = {
       host_skip: { Args: { p_room_id: string; p_queue_item_id?: string }; Returns: undefined }
       leave_room: { Args: { p_room_id: string }; Returns: undefined }
       join_room: {
-        Args: { p_code: string; p_display_name: string; p_avatar?: string | null }
+        Args: {
+          p_code: string
+          p_display_name: string
+          p_avatar?: string | null
+          p_elsewhere?: boolean
+        }
         Returns: Database["public"]["Tables"]["rooms"]["Row"]
       }
       room_card_name: { Args: { p_code: string }; Returns: string | null }

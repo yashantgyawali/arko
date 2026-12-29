@@ -2305,6 +2305,67 @@ body:has(.guest-shell) .lights-rail {
   color: var(--brown);
 }
 
+/* Where you are, asked on the way in. Two cards rather than a dropdown:
+   it is a choice between two places, and both deserve to be read. */
+.where-ask {
+  margin: 20px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.where-ask legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.where-pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 13px;
+  margin-top: 8px;
+  cursor: pointer;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-md);
+}
+
+.where-pick.is-on {
+  background: var(--yellow);
+  box-shadow: var(--shadow-ink);
+}
+
+.where-pick input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--ink);
+}
+
+/* The page centres its text; these read as two rows of a list and want a
+   left edge of their own. */
+.where-pick span {
+  text-align: left;
+}
+
+.where-pick b {
+  display: block;
+  font-size: 15px;
+  line-height: 1.25;
+}
+
+.where-pick em {
+  display: block;
+  margin-top: 1px;
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--brown);
+}
+
 /* The host's switch for handing it out, in the people list. */
 .sound-key {
   flex: none;

@@ -32,6 +32,12 @@ export function JoinForm({ initialCode }: { initialCode: string }) {
   const [avatar, setAvatar] = useState<Avatar>(DEFAULT_AVATAR);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  /**
+   * Null until they say. Neither answer is safe to assume: guessing "in the
+   * room" leaves somebody at home in silence, and guessing the other way
+   * puts a second copy of the song next to the speakers.
+   */
+  const [elsewhere, setElsewhere] = useState<boolean | null>(null);
 
   // Arrived from an invite link: the code is settled, so the only thing left
   // to do is say who you are. Don't make them re-key what the link carried.
@@ -61,7 +67,9 @@ export function JoinForm({ initialCode }: { initialCode: string }) {
     ? "Enter the 4-character room code."
     : !nameReady
       ? "Add your name so the room knows who you are."
-      : null;
+      : elsewhere === null
+        ? "Say where you are, so the sound lands in the right place."
+        : null;
 
   /**
    * The button is never disabled except while a join is in flight.
@@ -86,6 +94,10 @@ export function JoinForm({ initialCode }: { initialCode: string }) {
       setError("Add your name so the room knows who you are.");
       return;
     }
+    if (elsewhere === null) {
+      setError("Pick whether you are in the room or somewhere else.");
+      return;
+    }
 
     setBusy(true);
     try {
@@ -98,7 +110,7 @@ export function JoinForm({ initialCode }: { initialCode: string }) {
         return;
       }
       const room = await withTimeout(
-        joinRoom(cleanCode, name.trim(), formatAvatar(avatar)),
+        joinRoom(cleanCode, name.trim(), formatAvatar(avatar), elsewhere === true),
         12000,
         "Joining",
       );
@@ -186,6 +198,44 @@ export function JoinForm({ initialCode }: { initialCode: string }) {
           onKeyDown={(e) => e.key === "Enter" && doJoin()}
         />
       </div>
+
+      {/*
+        Where they are, asked rather than guessed.
+
+        A phone playing the song in the same room as the speakers is an echo
+        nobody wants, and somebody at home with no speakers hears nothing at
+        all unless their own phone plays it. Only they know which they are.
+        A network could be sniffed at instead, but somebody sitting right
+        here on their own data looks like they are miles away, and the
+        question costs one tap.
+      */}
+      <fieldset className="where-ask">
+        <legend>Where are you?</legend>
+        <label className={elsewhere === false ? "where-pick is-on" : "where-pick"}>
+          <input
+            type="radio"
+            name="where"
+            checked={elsewhere === false}
+            onChange={() => setElsewhere(false)}
+          />
+          <span>
+            <b>In the room</b>
+            <em>The music is already playing here</em>
+          </span>
+        </label>
+        <label className={elsewhere === true ? "where-pick is-on" : "where-pick"}>
+          <input
+            type="radio"
+            name="where"
+            checked={elsewhere === true}
+            onChange={() => setElsewhere(true)}
+          />
+          <span>
+            <b>Somewhere else</b>
+            <em>Play it on my phone too</em>
+          </span>
+        </label>
+      </fieldset>
 
       {(error || authError) && (
         <div role="alert" style={{ marginTop: 14, fontSize: 14, color: "var(--red)", fontWeight: 700 }}>

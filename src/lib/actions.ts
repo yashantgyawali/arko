@@ -17,11 +17,22 @@ export async function createRoom(name: string, skipRule: SkipRule, autoFill: boo
   return data;
 }
 
-export async function joinRoom(code: string, displayName: string, avatar: string) {
+/**
+ * `elsewhere` is somebody saying they are not in the room with the speakers,
+ * which is what decides whether the song plays on their own phone. The host
+ * can still switch it either way afterwards.
+ */
+export async function joinRoom(
+  code: string,
+  displayName: string,
+  avatar: string,
+  elsewhere: boolean,
+) {
   const { data, error } = await supabase.rpc("join_room", {
     p_code: code.toUpperCase(),
     p_display_name: displayName,
     p_avatar: avatar,
+    p_elsewhere: elsewhere,
   });
   if (error) throw error;
   return data;
