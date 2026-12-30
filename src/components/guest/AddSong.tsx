@@ -223,7 +223,16 @@ export function AddSong({ onAdded }: { onAdded: (track: Track) => void }) {
             </button>
           )}
         </div>
-        <div style={{ marginTop: 12, display: "flex", gap: 9, padding: "2px 0 6px" }}>
+        <div
+          style={{
+            marginTop: 12,
+            display: "flex",
+            // Closes up on a narrow screen rather than holding a fixed gap
+            // that the labels then have to pay for.
+            gap: "clamp(5px, 2.4vw, 9px)",
+            padding: "2px 0 6px",
+          }}
+        >
           {TABS.map((t) => {
             const on = !searching && tab === t.key;
             return (
@@ -236,13 +245,24 @@ export function AddSong({ onAdded }: { onAdded: (track: Track) => void }) {
                 className="btn tap"
                 aria-pressed={on}
                 style={{
-                  flex: 1,
+                  // Share out what is spare, but never go under the width of
+                  // the label itself. Equal thirds was the original trouble:
+                  // "Recommended" is half again as long as "My playlist" and
+                  // got the same slice regardless, so it was the one that
+                  // ran out past its own edge.
+                  flex: "1 1 auto",
+                  minWidth: "fit-content",
                   minHeight: 44,
                   borderRadius: 999,
-                  // Tight enough that three labels each stay on one line at
-                  // 375px — "Hall of fame" wrapped and made the row ragged.
-                  padding: "9px 6px",
-                  fontSize: 13,
+                  // Three labels, one line each, down to a folded phone's
+                  // cover screen. They are held to one line because wrapping
+                  // made the row ragged, but one line at a fixed size meant
+                  // "Recommended" simply ran out past the edge of its own
+                  // pill on a narrow screen. So the text gives way instead:
+                  // full size on an ordinary phone, a little smaller on the
+                  // narrowest, which is the width the label has to fit.
+                  padding: "9px clamp(3px, 1.8vw, 6px)",
+                  fontSize: "clamp(11px, 3.5vw, 13px)",
                   fontWeight: 700,
                   whiteSpace: "nowrap",
                   border: `1px solid ${on ? "var(--ink)" : "var(--brown)"}`,
