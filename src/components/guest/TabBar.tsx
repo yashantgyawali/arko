@@ -40,8 +40,23 @@ const TABS: { key: GuestScreen; label: string; Icon: () => React.JSX.Element }[]
   { key: "search", label: "Add a song", Icon: AddSongIcon },
 ];
 
-export function TabBar({ screen, onChange }: { screen: GuestScreen; onChange: (s: GuestScreen) => void }) {
-  const index = Math.max(0, TABS.findIndex((t) => t.key === screen));
+/**
+ * `wide` drops Now playing from the bar. On a screen with the room for it
+ * the song is not somewhere you go: it is already there, in the column
+ * beside this one, and a tab that takes you to what you are looking at is
+ * just a dead key.
+ */
+export function TabBar({
+  screen,
+  onChange,
+  wide = false,
+}: {
+  screen: GuestScreen;
+  onChange: (s: GuestScreen) => void;
+  wide?: boolean;
+}) {
+  const tabs = wide ? TABS.filter((t) => t.key !== "vote") : TABS;
+  const index = Math.max(0, tabs.findIndex((t) => t.key === screen));
   // The pill stretches along the way and settles back. It is a class rather
   // than part of the transition so it can start and end with the travel.
   const [sliding, setSliding] = useState(false);
@@ -57,9 +72,13 @@ export function TabBar({ screen, onChange }: { screen: GuestScreen; onChange: (s
   }, [index]);
 
   return (
-    <nav className={sliding ? "tabbar sliding" : "tabbar"} aria-label="Sections">
+    <nav
+      className={sliding ? "tabbar sliding" : "tabbar"}
+      aria-label="Sections"
+      style={{ ["--tab-n" as string]: tabs.length }}
+    >
       <span className="tab-pill" aria-hidden="true" style={{ ["--tab-i" as string]: index }} />
-      {TABS.map((t) => {
+      {tabs.map((t) => {
         const active = screen === t.key;
         return (
           <button

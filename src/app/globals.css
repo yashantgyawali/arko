@@ -553,7 +553,9 @@ input[type="checkbox"] {
   bottom: 0;
   z-index: 30;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  /* However many tabs there are. A wide screen shows the song beside this
+     bar rather than behind a tab of its own, so the bar is sometimes two. */
+  grid-template-columns: repeat(var(--tab-n, 3), 1fr);
   gap: 6px;
   padding: 7px 8px calc(7px + var(--safe-b));
   background: var(--ink);
@@ -606,7 +608,9 @@ input[type="checkbox"] {
   top: 7px;
   bottom: calc(7px + var(--safe-b));
   left: 8px;
-  width: calc((100% - 28px) / 3);
+  /* Exactly one column: the bar's own 16px of padding, plus a gap for every
+     join between tabs, taken off before the share-out. */
+  width: calc((100% - 16px - 6px * (var(--tab-n, 3) - 1)) / var(--tab-n, 3));
   background: var(--yellow);
   border-radius: var(--radius-md);
   transform: translateX(calc((100% + 6px) * var(--tab-i, 0)));
@@ -621,6 +625,32 @@ input[type="checkbox"] {
 .tabbar-btn {
   position: relative;
   z-index: 1;
+}
+
+/* An unfolded folding phone, or a small tablet, has room to stop showing
+   one thing at a time. The song holds the left for good and the tabs fill
+   the right, so you can go looking for something to add without losing
+   sight of what the room is listening to. Below this width nothing changes:
+   an ordinary phone still gets one pane and three tabs. */
+.guest-deck {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 4px;
+}
+
+/* Each column carries its own height so one can scroll without the other
+   moving, which is the whole point of standing them side by side. */
+.guest-deck > * {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.guest-deck-side {
+  border-left: 2px solid rgba(19, 13, 1, 0.1);
 }
 
 /* Minimum comfortable touch target (iOS HIG / WCAG 2.5.5). */

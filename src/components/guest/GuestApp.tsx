@@ -16,14 +16,25 @@ import { TabBar, type GuestScreen } from "@/components/guest/TabBar";
 import { VerdictOverlay } from "@/components/VerdictOverlay";
 import { Toast } from "@/components/Toast";
 import { usePowerupNews } from "@/lib/use-powerup-news";
+import { useWide } from "@/lib/use-wide";
 
 export function GuestApp() {
   const { loading, notFound, authError, room, nowPlaying, myMember } = useRoomContext();
   const router = useRouter();
-  const [screen, setScreen] = useState<GuestScreen>("room");
+  const [chosen, setChosen] = useState<GuestScreen>("room");
   const [leaving, setLeaving] = useState(false);
   const [toast, setToast] = useState<{ text: string; thumbUrl?: string } | null>(null);
   const powerupNews = usePowerupNews(room);
+  // Wide enough to show the song and a tab at the same time.
+  const wide = useWide();
+
+  // Now playing is a tab on a phone and a fixed column on a wide screen, so
+  // on a wide screen it is not somewhere you can be sent: whoever was on
+  // that tab when the phone unfolded gets the Room instead, with the song
+  // still in front of them in the other column. Worked out as we render
+  // rather than corrected afterwards, so folding the phone back puts them
+  // where they actually were.
+  const screen: GuestScreen = wide && chosen === "vote" ? "room" : chosen;
 
   // Once you've genuinely been a member, myMember going back to null means
   // the host removed you — not that you haven't loaded yet. Without this
@@ -127,13 +138,24 @@ export function GuestApp() {
   return (
     <GuestAudioProvider>
       <div className="guest-shell">
-        {screen === "room" && <RoomTab onShare={shareInvite} onLeave={leave} />}
-        {screen === "vote" && <NowPlaying />}
-        {screen === "search" && <AddSong onAdded={onAdded} />}
+        {wide ? (
+          <div className="guest-deck">
+            <NowPlaying />
+            <div className="guest-deck-side">
+              {screen === "search" ? <AddSong onAdded={onAdded} /> : <RoomTab onShare={shareInvite} onLeave={leave} />}
+            </div>
+          </div>
+        ) : (
+          <>
+            {screen === "room" && <RoomTab onShare={shareInvite} onLeave={leave} />}
+            {screen === "vote" && <NowPlaying />}
+            {screen === "search" && <AddSong onAdded={onAdded} />}
+          </>
+        )}
 
         <ShoutFloats anchor="screen" />
 
-        <TabBar screen={screen} onChange={setScreen} />
+        <TabBar screen={screen} onChange={setChosen} wide={wide} />
 
         {powerupNews ? (
           <Toast text={powerupNews} />
