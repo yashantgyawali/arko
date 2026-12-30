@@ -1107,9 +1107,15 @@ input[type="checkbox"] {
 .console-queue {
   min-width: 0;
 }
-@media (min-width: 1040px) {
+/* An unfolded folding phone, or a small tablet, has room for the queue to
+   stand beside the song long before it has room for a laptop's layout. The
+   column is narrower here and the gap tighter, because the song is what the
+   room is watching and it should not be squeezed to a thumbnail to make
+   space for the list. */
+@media (min-width: 670px) {
   .console-deck {
-    grid-template-columns: minmax(0, 1fr) 372px;
+    gap: 18px;
+    grid-template-columns: minmax(0, 1fr) 272px;
     align-items: start;
   }
   .console-queue {
@@ -1121,6 +1127,12 @@ input[type="checkbox"] {
     overflow-y: auto;
     overscroll-behavior: contain;
     padding-right: 4px;
+  }
+}
+@media (min-width: 1040px) {
+  .console-deck {
+    gap: 26px;
+    grid-template-columns: minmax(0, 1fr) 372px;
   }
   /* The rail reads as two short lists side by side once there is room. */
   .console-rail {
@@ -1173,6 +1185,20 @@ input[type="checkbox"] {
 }
 .console-queue .queue-col-by {
   display: none;
+}
+/* Only in the band between a folded phone and a laptop. A song's name earns
+   its space ahead of its length, which is the same trade the narrow phone
+   layout already makes, and without it every title in the queue comes out
+   as three letters and a full stop. */
+@media (min-width: 670px) and (max-width: 1039px) {
+  .console-queue .queue-row {
+    grid-template-columns: 20px 40px minmax(0, 1fr) 26px;
+    gap: 8px;
+    padding: 8px;
+  }
+  .console-queue .queue-col-dur {
+    display: none;
+  }
 }
 .queue-row {
   display: grid;
@@ -1947,6 +1973,10 @@ body:has(.guest-shell) .lights-rail {
    them rather than a third key competing for the same glance. */
 .stage-lyrics {
   align-self: center;
+  /* Two words, one line. The bar is tight once the queue takes its share of
+     a folded phone, and "Hide lyrics" broken across two lines pushed the
+     whole row of controls taller than the buttons beside it. */
+  white-space: nowrap;
   margin-left: 6px;
   padding: 4px 2px;
   cursor: pointer;
