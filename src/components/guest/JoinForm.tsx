@@ -11,6 +11,7 @@ import { getSavedName, saveName } from "@/lib/saved-name";
 import { getSavedAvatar, saveAvatar } from "@/lib/saved-avatar";
 import { AvatarStamp } from "@/components/AvatarStamp";
 import { DEFAULT_AVATAR, formatAvatar, randomAvatar, type Avatar } from "@/lib/avatar";
+import { errorText } from "@/lib/errors";
 
 function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
   return Promise.race([
@@ -118,7 +119,7 @@ export function JoinForm({ initialCode }: { initialCode: string }) {
       saveAvatar(avatar);
       router.push(`/room/${room.code}`);
     } catch (err) {
-      const message = err instanceof Error ? err.message : String(err ?? "");
+      const message = errorText(err);
       setError(
         message.toLowerCase().includes("not found")
           ? "No room with that code. Check it with the host."

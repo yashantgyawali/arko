@@ -16,6 +16,7 @@ import { thumb } from "@/lib/format";
 import { TitleIcon } from "@/components/TitleIcon";
 import { Avatar } from "@/components/Avatar";
 import { Tally } from "@/components/Tally";
+import { errorText } from "@/lib/errors";
 
 const MUTED = "var(--brown)";
 
@@ -133,7 +134,7 @@ export function PowerupShop({ onClose }: { onClose: () => void }) {
       await work();
       setCheer(label);
     } catch (e) {
-      setErr(e instanceof Error ? e.message : "That did not go through.");
+      setErr(errorText(e) || "That did not go through.");
       setBusy(false);
       return;
     }

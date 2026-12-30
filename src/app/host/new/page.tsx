@@ -7,6 +7,7 @@ import { CodeCells } from "@/components/CodeCells";
 import { useAnonAuth } from "@/lib/use-anon-auth";
 import { MAX_ROOM_NAME, createRoom } from "@/lib/actions";
 import { ruleHelp, ruleLabel, type SkipRule } from "@/lib/format";
+import { errorText } from "@/lib/errors";
 
 const RULES: SkipRule[] = ["majority", "two_thirds", "anyone"];
 
@@ -42,7 +43,7 @@ export default function CreateRoomPage() {
       const room = await createRoom(name.trim() || "the room", rule, autoFill);
       router.push(`/host/${room.code}`);
     } catch (err) {
-      const message = err instanceof Error ? err.message : String(err ?? "");
+      const message = errorText(err);
       setError(`Couldn't create a room: ${message || "unknown error"}`);
       setBusy(false);
     }

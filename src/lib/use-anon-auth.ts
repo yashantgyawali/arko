@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase/client";
+import { errorText } from "@/lib/errors";
 
 /**
  * Everyone gets an anonymous Supabase session — there is no login screen.
@@ -43,7 +44,7 @@ export function useAnonAuth() {
   useEffect(() => {
     let cancelled = false;
     ensure().catch((e) => {
-      if (!cancelled) setError(e instanceof Error ? e.message : "Couldn't connect.");
+      if (!cancelled) setError(errorText(e) || "Couldn't connect.");
     });
     return () => {
       cancelled = true;

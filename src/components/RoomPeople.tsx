@@ -5,6 +5,7 @@ import { removeMember, setCanListen } from "@/lib/actions";
 import { useRoomContext, type MemberRow } from "@/lib/room-context";
 import { roomSize } from "@/lib/format";
 import { Avatar } from "@/components/Avatar";
+import { errorText } from "@/lib/errors";
 
 /**
  * Who is in the room, faces and all.
@@ -53,7 +54,7 @@ export function RoomPeople({ onClose }: { onClose: () => void }) {
     try {
       await removeMember(room.id, member.id);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Couldn't remove that person.");
+      setError(errorText(err) || "Couldn't remove that person.");
     } finally {
       setBusyId(null);
       setConfirmId(null);
@@ -134,7 +135,7 @@ export function RoomPeople({ onClose }: { onClose: () => void }) {
                       try {
                         await setCanListen(room.id, m.id, !m.can_listen);
                       } catch (err) {
-                        setError(err instanceof Error ? err.message : "Couldn't change that.");
+                        setError(errorText(err) || "Couldn't change that.");
                       } finally {
                         setSoundBusyId(null);
                       }

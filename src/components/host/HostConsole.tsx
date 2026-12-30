@@ -31,6 +31,7 @@ import { Karaoke } from "@/components/host/Karaoke";
 import { LoveFloats } from "@/components/LoveFloats";
 import { ShoutFloats } from "@/components/ShoutFloats";
 import { RoomFaces, RoomPeople } from "@/components/RoomPeople";
+import { errorText } from "@/lib/errors";
 
 /** Whether this host wants the words on the video. */
 const KARAOKE_KEY = "arko:karaoke";
@@ -680,7 +681,7 @@ function SettingsPanel({
       console.error(err);
       // The panel used to just stay open on a failure with nothing said. It
       // can refuse a name now, so it has to be able to explain itself.
-      setError(err instanceof Error ? err.message : "Couldn't save those settings.");
+      setError(errorText(err) || "Couldn't save those settings.");
     } finally {
       setBusy(false);
     }
@@ -801,7 +802,7 @@ function SettingsPanel({
                       setHandoffUrl(null);
                       setCopiedLink(false);
                     } catch (err) {
-                      setHandoffError(err instanceof Error ? err.message : "Couldn't cancel that link.");
+                      setHandoffError(errorText(err) || "Couldn't cancel that link.");
                     } finally {
                       setHandoffBusy(false);
                     }
@@ -823,7 +824,7 @@ function SettingsPanel({
                   const token = await createHostHandoff(roomId);
                   setHandoffUrl(`${SITE_URL}/handover?token=${token}`);
                 } catch (err) {
-                  setHandoffError(err instanceof Error ? err.message : "Couldn't create a handover link.");
+                  setHandoffError(errorText(err) || "Couldn't create a handover link.");
                 } finally {
                   setHandoffBusy(false);
                 }

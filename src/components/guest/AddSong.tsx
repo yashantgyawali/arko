@@ -6,6 +6,7 @@ import { addToQueue, songHistory, type HistorySong } from "@/lib/actions";
 import { mmss, thumb } from "@/lib/format";
 import { getSavedPlaylist, saveTrackToPlaylist } from "@/lib/saved-playlist";
 import type { Track } from "@/lib/catalog";
+import { errorText } from "@/lib/errors";
 
 type Tab = "recommended" | "history" | "playlist";
 
@@ -146,7 +147,7 @@ export function AddSong({ onAdded }: { onAdded: (track: Track) => void }) {
       setSaved(saveTrackToPlaylist(track));
       onAdded(track);
     } catch (err) {
-      const message = err instanceof Error ? err.message : "";
+      const message = errorText(err);
       setAddError(
         message.toLowerCase().includes("already queued")
           ? "That song's already in the queue."

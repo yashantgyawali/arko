@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { claimHost } from "@/lib/actions";
 import { useAnonAuth } from "@/lib/use-anon-auth";
 import { Logo } from "@/components/Logo";
+import { errorText } from "@/lib/errors";
 
 /**
  * Taking over as host from a handover link.
@@ -50,7 +51,7 @@ export function HandoverClaim({ token }: { token: string }) {
     } catch (err) {
       // The server's messages here are the useful ones — used, cancelled,
       // expired, room closed — so surface them rather than a generic failure.
-      setError(err instanceof Error ? err.message : "That handover link didn't work.");
+      setError(errorText(err) || "That handover link didn't work.");
       claimedRef.current = false;
     } finally {
       setBusy(false);
